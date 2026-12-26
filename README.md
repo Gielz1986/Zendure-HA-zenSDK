@@ -39,7 +39,7 @@ Buy me a coffee ☕️ and follow this GitHub repository ⭐⭐⭐.
 ### #️⃣ Configuration and Restart
 
 1. Make sure **HEMS is disabled** in the Zendure app.
-2. Place [Zendure_gielz1986_global.yaml](./Global%20(EN)%20Integration/packages/zendure_gielz1986_global.yaml) from the GitHub packages folder into your Home Assistant `packages` folder. If it does not exist, create it.
+2. Place [Zendure_gielz1986_global.yaml](./Global%20(EN)%20Integration/packages/zendure_gielz1986_global.yaml) from the GitHub packages folder into your Home Assistant `packages` folder. If it does not exist, create it. If you use a HomeWizard P1, also install [homewizard_p1_rest_global.yaml](./Global%20(EN)%20Integration/optional/homewizard_p1_rest_global.yaml) from the optional folder; otherwise, skip it.
 3. Create a **backup** of your `configuration.yaml`.
 4. Then edit your `configuration.yaml` and add the following:
 
@@ -57,7 +57,7 @@ homeassistant:
 
 ### Optional MQTT + REST installation
 
-MQTT supplies live battery readings. The modified automation reads `/properties/report` at Home Assistant startup and every 30 seconds while enabled, to get values such as SOC-limit and PV status that we did not see on MQTT. The existing five-second control loop and REST write actions are kept. Those REST-supplied values can be up to about 30 seconds behind. Control waits if a required MQTT topic stops updating for 30 seconds or a valid REST report is missing. Disabling this automation stops its battery GETs; HomeWizard and the GitHub release check are unchanged.
+MQTT supplies live battery readings. The modified automation reads `/properties/report` at Home Assistant startup and every 30 seconds while enabled, to get values such as SOC-limit and PV status that we did not see on MQTT. The existing five-second control loop and REST write actions are kept. Those REST-supplied values can be up to about 30 seconds behind. Control waits if a required MQTT topic stops updating for 30 seconds or a valid REST report is missing. Disabling this automation stops its battery GETs. HomeWizard P1 polling is in a separate optional package and runs independently when installed; the GitHub release check is unchanged.
 
 **What was tested:** The upgrade from REST, live MQTT readings, the 30-second REST refresh, and manual discharge were verified on one SolarFlow 1600 AC+ with one battery pack. We also verified that the inverter switched from discharge mode back to charge mode when Manual power changed from `-30 W` to `+30 W`. Other models, multiple packs, and proxies have not been tested.
 
@@ -68,7 +68,7 @@ MQTT supplies live battery readings. The modified automation reads `/properties/
    Copy the IDs from the **topic**, not the payload, and keep the exact capitalization. If no messages appear, check that the battery is on and publishing to the same broker.
 2. Back up your package and automation outside the `packages` folder. Disable the battery automation.
 3. **Upgrading from REST?** Before installing the MQTT package, create a Home Assistant backup, move the old REST package out of the `packages` folder, check the configuration, and restart Home Assistant. In **Settings → Devices & services → Entities**, select only the retired Zendure REST battery sensors marked **Not provided** and choose **Delete selected**. Leave HomeWizard and other REST sensors alone. This frees the original entity IDs before MQTT loads, so existing dashboards and automations can keep using them. Skip this step for a fresh install.
-4. Download [mqtt_package_global.yaml](./Global%20(EN)%20Integration/optional/mqtt_package_global.yaml). Replace every `HEAD_ID` and `PACK_ID` **in the package only**. Use the MQTT package **instead of** the standard REST package in your Home Assistant `packages` folder. Do not load both packages. No Python or generator is needed.
+4. Download [mqtt_package_global.yaml](./Global%20(EN)%20Integration/optional/mqtt_package_global.yaml). Replace every `HEAD_ID` and `PACK_ID` **in the package only**. Use the MQTT package **instead of** the standard REST package in your Home Assistant `packages` folder. Do not load both packages. If you use a HomeWizard P1, also install [homewizard_p1_rest_global.yaml](./Global%20(EN)%20Integration/optional/homewizard_p1_rest_global.yaml); otherwise, skip it. No Python or generator is needed.
 5. Check the configuration and restart Home Assistant. Set or verify the inverter's local IP address (or hostname) in **Zendure IP-address** (`input_text.zendure_setting_ip_address`). MQTT can show readings without this address, but the REST refresh and battery control need it. Verify that the battery sensors use the expected entity IDs before enabling control.
 6. Paste [mqtt_automation_global.yaml](./Global%20(EN)%20Integration/optional/mqtt_automation_global.yaml) as-is into your existing battery automation, or create one if this is a fresh install. The automation reads the device IDs from the package. Enable **Zendure zenSDK (Gielz) Global MQTT** only after the checks above. Control waits for a valid REST report and MQTT readings. Do not run both automations.
 
