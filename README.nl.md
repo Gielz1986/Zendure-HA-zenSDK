@@ -13,7 +13,7 @@ Gebaseerd op de zenSDK RESTful API voor Home Assistant. Deze package maakt lokaa
 
 Voor deze integratie zijn diverse uitbreidingen beschikbaar, waaronder ondersteuning voor meerdere omvormers en oudere modellen zoals de SolarFlow Hyper 2000. Zie [Integratie add-ons](#-optioneel-integratie-add-ons) voor een volledig overzicht.
 
-Een alternatief om batterijgegevens via MQTT uit te lezen wordt onderzocht; zie het [MQTT-onderzoek](docs/mqtt-investigation.md) (Engelstalig). Dit is nog niet geïmplementeerd.
+De standaardinstallatie gebruikt REST. Voor een SolarFlow 1600 AC+ met één batterijpakket is er een [experimentele MQTT + REST-installatie](#optionele-mqtt--rest-installatie).
 
 Vind je dit project nuttig en wil je verdere ontwikkeling supporten? <br>
 Trakteer mij op een kopje koffie ☕️ en volg deze GitHub repository ⭐⭐⭐.
@@ -51,6 +51,27 @@ homeassistant:
 5. Herstart Home Assistant.
 6. Optioneel kun je nu het plug-n-play dashboard aanmaken [Ga naar Plug-N-Play Dashboard](#-optioneel-plug-n-play-dashboard). Of vul nu bij de onderstaande entiteiten in Home Assistant de juiste gegevens in en herstart Home Assistant nogmaals.
 7. Ga naar [deel 2](#2️⃣-zendure-zensdk-gielz-automatisering) zodat je niet alleen data kunt uitlezen maar ook de batterij kunt aansturen met een enkele automatisering.
+
+### Optionele MQTT + REST-installatie
+
+MQTT levert de live batterijwaarden. De aangepaste automatisering leest `/properties/report` bij het opstarten van Home Assistant en daarna elke 30 seconden zolang ze is ingeschakeld. Zo leest ze onder meer de SOC-limiet en PV-status, die we niet via MQTT hebben gezien. De bestaande vijfsecondenregeling en REST-schrijfopdrachten blijven behouden. De waarden uit REST kunnen ongeveer 30 seconden achterlopen. De aansturing wacht als er 30 seconden geen update op een vereist MQTT-topic komt of als er geen geldig REST-rapport is. Schakel je de automatisering uit, dan stopt deze met REST-leesverzoeken naar de batterij. HomeWizard en de GitHub-versiecontrole blijven ongewijzigd. Zie de [MQTT-naar-REST-tabel](docs/mqtt-observed-schema.md#mqtt-to-rest-mapping) (Engelstalig).
+
+1. Configureer [MQTT in Home Assistant](https://www.home-assistant.io/integrations/mqtt/) met dezelfde broker als je Zendure en zet de batterij aan. Ga in Home Assistant naar **Instellingen → Apparaten & diensten → MQTT → Configureren**. Vul bij **Luisteren naar een topic** `Zendure/#` in en start het luisteren. Wacht op berichten zoals deze (de ID's zijn voorbeelden):
+   - `Zendure/sensor/HEAD123/electricLevel` → `HEAD_ID` is `HEAD123`, het deel tussen `sensor/` en `/electricLevel`.
+   - `Zendure/sensor/PACK456/PACK456_socLevel` → `PACK_ID` is `PACK456`, het deel na `sensor/`. Het staat ook direct vóór `_socLevel`; kopieer de ID maar één keer.
+
+   Kopieer de ID's uit het **topic**, niet uit de berichtinhoud. Neem hoofdletters en kleine letters precies over. Zie je geen berichten, controleer dan of de batterij aanstaat en berichten naar dezelfde broker stuurt. Deze installatie is bedoeld voor één SolarFlow 1600 AC+ met één batterijpakket. Meerdere pakketten, proxy's, andere modellen en de hybride aansturing op een echte batterij zijn niet getest.
+2. Maak buiten de map `packages` een reservekopie van je package en automatisering. Schakel de batterijautomatisering uit.
+3. **Stap je over van REST?** Maak vóór de installatie van het MQTT-package een back-up van Home Assistant. Verplaats het oude REST-package uit de map `packages`, controleer de configuratie en herstart Home Assistant. Ga naar **Instellingen → Apparaten & diensten → Entiteiten**, selecteer alleen de oude Zendure REST-batterijsensoren die niet meer worden geleverd en verwijder de selectie (**Delete selected** in de Engelse interface). Laat HomeWizard en andere REST-sensoren ongemoeid. Zo komen de oorspronkelijke entiteits-ID's vrij voordat MQTT wordt geladen en blijven bestaande dashboards en automatiseringen werken met dezelfde ID's. Sla deze stap over bij een nieuwe installatie.
+4. Download [mqtt_package_nl.yaml](./Dutch%20(NL)%20Integration/optional/mqtt_package_nl.yaml) en [mqtt_automation_nl.yaml](./Dutch%20(NL)%20Integration/optional/mqtt_automation_nl.yaml). Vervang alle vermeldingen van `HEAD_ID` en `PACK_ID` **alleen in het package**. De automatisering leest de ID's uit het package; plak de YAML van de automatisering ongewijzigd. Plaats het MQTT-package **in plaats van** het standaard REST-package in de map `packages` van Home Assistant en vervang de YAML van de bestaande automatisering door **Zendure zenSDK (Gielz) MQTT**. Laad niet beide packages en schakel niet beide automatiseringen in. Python of een generator is niet nodig.
+5. Controleer de configuratie en herstart Home Assistant. Controleer de entiteits-ID's voordat je de aansturing inschakelt. Na inschakelen wacht de aansturing op het volgende geldige REST-rapport en geldige MQTT-waarden. Gebruik maar één aansturing voor de batterij.
+
+**Zie je al ID's met `_2`?** Laat de batterijautomatisering uitgeschakeld, maak een back-up en verwijder de oude REST-sensoren in één keer zoals hierboven beschreven. Selecteer de vervangers met `_2` onder **Entiteiten** en kies de optie om hun entiteits-ID's opnieuw aan te maken (**Recreate entity IDs of selected** in de Engelse interface). Bevestig alleen als het voorbeeld precies de oorspronkelijke ID's toont. Wordt een ander ID voorgesteld, stel dan zelf het oorspronkelijke ID van die sensor in voordat je de aansturing inschakelt.
+
+De MQTT-sensoren van de omvormer en het batterijpakket staan onder één apparaat: **Zendure SolarFlow 1600 AC+**. De apparaat-ID en het serienummer zijn gebaseerd op `HEAD_ID`. Het dashboard blijft de bestaande entiteits-ID's gebruiken. Het totale laadpercentage wordt bijgewerkt zodra de omvormer `electricLevel` publiceert, ook zonder REST-rapport of ingeschakelde automatisering.
+
+Wil je terug naar REST, schakel dan de automatisering uit, verwijder het MQTT-package en zet het oorspronkelijke package en de YAML van de automatisering terug. Controleer de oorspronkelijke entiteits-ID's voordat je de aansturing weer inschakelt. Neem bestanden met je echte apparaat-ID's niet op in Git.
+
 
 ---
 
@@ -104,6 +125,8 @@ De motor van alles: hij laadt slim op, ontlaadt slim, en zorgt dat alles samenwe
 2. Klik rechtsboven op **Bewerken in YAML**.
 3. Plak de YAML-code uit het [Automation_nl.yaml](./Dutch%20(NL)%20Integration/automation_nl.yaml) bestand van deze GitHub.   
 4. Sla op, en start de automatisering.
+
+In de modus **Handmatig** betekent een positief vermogen opladen en een negatief vermogen ontladen. Dit geldt voor zowel de REST- als de MQTT-automatisering. Bij een wissel van `+50 W` naar `-50 W` of andersom verandert de richting ook als beide vermogenslimieten al op 50 W staan.
 
 ![Preview](Images/Automation1.gif)   
 ![Preview](Images/Automation2.gif) 

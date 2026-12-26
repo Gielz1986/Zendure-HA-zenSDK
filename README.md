@@ -16,7 +16,7 @@ Based on the zenSDK RESTful API for Home Assistant. This package connects locall
 
 Several integration add-ons are also available, including support for multiple inverters and older models such as the SolarFlow Hyper 2000. See [Integration add-ons](#-optional-integration-add-ons) for a complete overview.
 
-An alternative MQTT battery read backend is under investigation; see the [MQTT investigation](docs/mqtt-investigation.md). It is not implemented yet.
+The standard installation uses REST. An [experimental MQTT + REST installation](#optional-mqtt--rest-installation) is available for a SolarFlow 1600 AC+ with one battery pack.
 
 Do you find this project useful and want to support further development?  
 Buy me a coffee ☕️ and follow this GitHub repository ⭐⭐⭐.
@@ -54,6 +54,26 @@ homeassistant:
 5. Restart Home Assistant.
 6. Optionally create the plug-n-play dashboard [Go to Plug-N-Play Dashboard](#-optional-plug-n-play-dashboard). Or fill in the entities below in Home Assistant and restart again.
 7. Go to [part 2](#2️⃣-zendure-zensdk-gielz-automation) to not only read data but also use the battery with an single automation.
+
+### Optional MQTT + REST installation
+
+MQTT supplies live battery readings. The modified automation reads `/properties/report` at Home Assistant startup and every 30 seconds while enabled, to get values such as SOC-limit and PV status that we did not see on MQTT. The existing five-second control loop and REST write actions are kept. Those REST-supplied values can be up to about 30 seconds behind. Control waits if a required MQTT topic stops updating for 30 seconds or a valid REST report is missing. Disabling this automation stops its battery GETs; HomeWizard and the GitHub release check are unchanged. See the [MQTT-to-REST mapping](docs/mqtt-observed-schema.md#mqtt-to-rest-mapping).
+
+1. Configure [Home Assistant MQTT](https://www.home-assistant.io/integrations/mqtt/) on the same broker your Zendure uses and turn the battery on. In Home Assistant, go to **Settings → Devices & services → MQTT → Configure**. Under **Listen to a topic**, enter `Zendure/#` and select **Start listening**. Wait for messages like these (the IDs are examples):
+   - `Zendure/sensor/HEAD123/electricLevel` → `HEAD_ID` is `HEAD123`, the part between `sensor/` and `/electricLevel`.
+   - `Zendure/sensor/PACK456/PACK456_socLevel` → `PACK_ID` is `PACK456`, the part after `sensor/`. It repeats before `_socLevel`; copy the ID only once.
+
+   Copy the IDs from the **topic**, not the payload, and keep the exact capitalization. If no messages appear, check that the battery is on and publishing to the same broker. This setup is for one SolarFlow 1600 AC+ and one pack. Multiple packs, proxies, other models, and live hybrid control have not been tested.
+2. Back up your package and automation outside the `packages` folder. Disable the battery automation.
+3. **Upgrading from REST?** Before installing the MQTT package, create a Home Assistant backup, move the old REST package out of the `packages` folder, check the configuration, and restart Home Assistant. In **Settings → Devices & services → Entities**, select only the retired Zendure REST battery sensors marked **Not provided** and choose **Delete selected**. Leave HomeWizard and other REST sensors alone. This frees the original entity IDs before MQTT loads, so existing dashboards and automations can keep using them. Skip this step for a fresh install.
+4. Download [mqtt_package_global.yaml](./Global%20(EN)%20Integration/optional/mqtt_package_global.yaml) and [mqtt_automation_global.yaml](./Global%20(EN)%20Integration/optional/mqtt_automation_global.yaml). Replace every `HEAD_ID` and `PACK_ID` **in the package only**. The automation reads the IDs from the package; paste its YAML as-is. Use the MQTT package **instead of** the standard REST package in your Home Assistant `packages` folder, and replace the existing automation's YAML with **Zendure zenSDK (Gielz) Global MQTT**. Do not load both packages or run both automations. No Python or generator is needed.
+5. Check the configuration and restart Home Assistant. Verify the replacement entity IDs before enabling control. On enable, control waits for the next valid REST report and MQTT readings. Use only one controller for the battery.
+
+**Already seeing `_2` IDs?** Keep the battery automation disabled and follow the backup and bulk deletion steps above for the retired REST sensors. In **Entities**, select the `_2` replacements and choose **Recreate entity IDs of selected**. Confirm only if the preview shows the exact original IDs. If it suggests a different ID, set that sensor's original ID manually before enabling control.
+
+The MQTT sensors for the head unit and pack appear under one device: **Zendure SolarFlow 1600 AC+**. Its identifier and serial number are based on `HEAD_ID`. The dashboard still uses the existing sensor entity IDs. The total battery level updates as soon as the head unit publishes `electricLevel`; it does not need a REST snapshot or an enabled automation.
+
+To switch back, disable the automation, remove the MQTT package, restore the original package and automation YAML, and verify the original entity IDs before enabling it. Keep files with your real device IDs out of Git.
 
 
 ---
@@ -110,6 +130,8 @@ If you didn’t change any entity names above, you can simply create this automa
 2. Click **Edit in YAML**.
 3. Paste the YAML code from [Automation_global.yaml](./Global%20(EN)%20Integration/automation_global.yaml).
 4. Save and start the automation.
+
+In **Manual** mode, positive watts request charging and negative watts request discharging. This applies to both the REST and MQTT automations. Changing from `+50 W` to `-50 W`, or back again, switches direction even when both saved power limits are already 50 W.
 
 ![Preview](Images/Global-Automation-300326.gif)  
 ![Preview](Images/Global-Automation2-300326.gif)

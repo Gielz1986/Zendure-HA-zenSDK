@@ -1366,8 +1366,9 @@ actions:
             above: -1
           - condition: template
             value_template: |-
-              {{ states('input_number.zendure_manual_power') | int | abs !=
-                 states('sensor.zendure_set_charge_power') | int }}
+              {% set power = states('input_number.zendure_manual_power') | int %}
+              {{ power | abs != states('sensor.zendure_set_charge_power') | int
+                 or (power > 0 and is_state('sensor.zendure_relay_mode', 'Ontlaadstand')) }}
         sequence:
           - data:
               sn: '{{ states(''sensor.zendure_serial_number'') }}'
@@ -1395,8 +1396,9 @@ actions:
             below: 1
           - condition: template
             value_template: |-
-              {{ states('input_number.zendure_manual_power') | int | abs !=
-                 states('sensor.zendure_set_discharge_power') | int }}
+              {% set power = states('input_number.zendure_manual_power') | int %}
+              {{ power | abs != states('sensor.zendure_set_discharge_power') | int
+                 or (power < 0 and is_state('sensor.zendure_relay_mode', 'Oplaadstand')) }}
         sequence:
           - data:
               sn: '{{ states(''sensor.zendure_serial_number'') }}'

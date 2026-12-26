@@ -1,0 +1,1769 @@
+# Use this automation instead of the standard REST automation.
+# Configure the device IDs in the MQTT package only.
+alias: Zendure zenSDK (Gielz) Global MQTT
+description: Configuration Version (v20261113)
+triggers:
+- seconds: /5
+  id: control_trigger
+  trigger: time_pattern
+- id: heartbeat_trigger
+  trigger: time_pattern
+  minutes: /1
+- at: '00:00:00'
+  id: dynamic_midnight
+  trigger: time
+- entity_id:
+  - input_select.zendure_operation_mode
+  id: mode_trigger
+  trigger: state
+- trigger: state
+  entity_id:
+  - sensor.dynamic_lowest_price_period
+  id: dynamic_cheap_period_ended
+  for:
+    hours: 0
+    minutes: 0
+    seconds: 15
+  from:
+  - 'Yes'
+  to:
+  - 'No'
+- trigger: state
+  entity_id:
+  - sensor.dynamic_highest_price_period
+  id: dynamic_expensive_period_ended
+  for:
+    hours: 0
+    minutes: 0
+    seconds: 15
+  from:
+  - 'Yes'
+  to:
+  - 'No'
+- trigger: state
+  entity_id:
+  - input_number.dynamic_setting_minimal_spread
+  id: dynamic_minimum_spread_changed
+- trigger: state
+  entity_id:
+  - input_number.zendure_setting_max_charge_power
+  id: system_setting_max_charge_power
+- trigger: state
+  entity_id:
+  - input_number.zendure_setting_max_discharge_power
+  id: system_setting_max_discharge_power
+- trigger: state
+  entity_id:
+  - input_number.zendure_setting_minimum_allowed_state_of_charge
+  id: system_setting_minsoc
+- trigger: state
+  entity_id:
+  - input_number.zendure_setting_maximum_allowed_state_of_charge
+  id: system_setting_maxsoc
+- trigger: state
+  entity_id:
+  - input_button.zendure_setting_set_default_settings
+  id: system_setting_recommended_defaults
+- trigger: state
+  entity_id:
+  - input_text.zendure_setting_ip_address
+  id: system_setting_zendure_ip
+- trigger: state
+  entity_id:
+  - input_boolean.zendure_setting_pv_export_disabled
+  id: system_setting_pvexport
+- trigger: homeassistant
+  event: start
+  id: zendure_mqtt_refresh
+- trigger: time_pattern
+  seconds: /30
+  id: zendure_mqtt_refresh
+conditions: []
+actions:
+- if:
+  - condition: trigger
+    id: zendure_mqtt_refresh
+  then:
+  - action: rest_command.zendure_mqtt_refresh
+    response_variable: response
+    continue_on_error: true
+  - variables:
+      report: |-
+        {% set content = response.get('content') if response is mapping and response.get('status') == 200 else none -%}
+        {% set report = content | from_json(none) if content is string else content -%}
+        {% set props = report.get('properties') if report is mapping else none -%}
+        {% set packs = report.get('packData') if report is mapping else none -%}
+        {% set ids = state_attr('sensor.zendure_mqtt_report', 'configured_ids') -%}
+        {% if ids is mapping and ids.get('head_id') is string and ids.get('pack_id') is string
+              and report is mapping and report.get('sn') == ids.head_id and report.get('product') is string
+              and props is mapping and props.get('packNum') == 1
+              and props.get('socLimit') in [0, 1, 2, 16, 17, 18] and props.get('pvStatus') in [0, 1]
+              and is_number(props.get('chargeMaxLimit')) and is_number(props.get('smartMode'))
+              and is_number(props.get('pass')) and props.get('gridReverse') in [0, 1, 2]
+              and packs is sequence and packs | length == 1 and packs[0] is mapping
+              and packs[0].get('sn') == ids.pack_id -%}
+          {{ dict(sn=report.sn, product=report.product,
+                  properties=dict(props.items() | selectattr('0', 'in', ['BatVolt', 'chargeMaxLimit', 'gridOffMode', 'gridReverse', 'is_error', 'packNum', 'pass', 'pvStatus', 'rssi', 'smartMode', 'socLimit'])),
+                  packData=[dict(sn=packs[0].sn, packType=packs[0].get('packType'))]) }}
+        {%- else -%}
+          {{ none }}
+        {%- endif %}
+  - event: zendure_mqtt_report_received
+    event_data:
+      report: '{{ report }}'
+  - if:
+    - condition: template
+      value_template: '{{ report is not mapping }}'
+    then:
+    - stop: Zendure report unavailable, invalid, or not for the configured one-pack device.
+      error: true
+  - stop: Zendure MQTT REST snapshot refreshed.
+- condition: template
+  value_template: |-
+    {% set sampled_at = states('sensor.zendure_mqtt_snapshot') | float(0) %}
+    {{ sampled_at >= as_timestamp(this.last_changed, 0)
+       and has_value('input_text.zendure_setting_ip_address') and sampled_at >= as_timestamp(states.input_text.zendure_setting_ip_address.last_changed, 0)
+       and as_timestamp(now()) - sampled_at <= 35
+       and state_attr('sensor.zendure_mqtt_report', 'report') is mapping
+       and expand(['sensor.zendure_pv_export_mode', 'sensor.zendure_power_offgrid_outlet_1', 'sensor.zendure_offgrid_mode', 'sensor.zendure_inverter_max_charge_power', 'sensor.zendure_inverter_max_discharge_power', 'sensor.zendure_soc_limit_status', 'sensor.zendure_serial_number', 'sensor.zendure_power', 'sensor.zendure_storage_mode', 'sensor.zendure_total_state_of_charge', 'sensor.zendure_minimum_state_of_charge', 'sensor.zendure_maximum_state_of_charge', 'sensor.zendure_charging_mode', 'sensor.zendure_calibrating', 'sensor.zendure_set_discharge_power', 'sensor.zendure_set_charge_power']) | rejectattr('state', 'in', ['unavailable', 'unknown']) | list | count == 16 }}
+- alias: Operation Mode
+  choose:
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state: Standby
+    sequence:
+    - action: rest_command.zendure_full_standby
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: ⚠️Switch storage mode to Flash —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Standby
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Manual
+    sequence:
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_manual_power
+      data:
+        value: 0
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Manual
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state: Smart Matching
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Smart Matching
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state: Dynamic Smart Matching
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Dynamic Smart Matching
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Dynamic Smart Matching (Expensive)
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Dynamic Smart Matching (Expensive)
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Dynamic Trading
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Dynamic Trading
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Dynamic Trading + Smart Matching
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Dynamic Trading + Smart Matching
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state: Smart Charge Only
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Smart Charge Only
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state: Smart Discharge Only
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    alias: Smart Discharge Only
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Quick Discharge
+    sequence:
+    - action: rest_command.zendure_quick_discharge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        outputLimit: '{{ states(''input_number.zendure_setting_max_discharge_power'') | int }}'
+    alias: Quick Discharge
+  - conditions:
+    - condition: trigger
+      id: mode_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Quick Charge
+    sequence:
+    - action: rest_command.zendure_quick_charge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{{ states(''input_number.zendure_setting_max_charge_power'') | int }}'
+    alias: Quick Charge
+- alias: System
+  choose:
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: sensor.zendure_storage_mode
+      state:
+      - Flash Memory
+    - condition: or
+      conditions:
+      - condition: numeric_state
+        entity_id: sensor.zendure_power
+        above: 100
+      - condition: numeric_state
+        entity_id: sensor.zendure_power
+        below: 0
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Standby
+    sequence:
+    - action: rest_command.zendure_save_in_ram
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: ⚠️Switch storage mode to RAM —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: When storage mode is set to Flash set it to RAM
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: sensor.zendure_storage_mode
+      state:
+      - RAM Memory
+    - condition: state
+      entity_id: sensor.zendure_charging_mode
+      state:
+      - Standby
+      for:
+        minutes: '{{ states(''input_number.zendure_setting_standby_delay'') | int(5) }}'
+    - condition: state
+      entity_id: sensor.zendure_calibrating
+      state:
+      - 'No'
+    sequence:
+    - action: rest_command.zendure_full_standby
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: 💤{{states('input_number.zendure_setting_standby_delay') | int(5) }} minutes of inactivity going into full
+          standby (Switch storage mode to Flash) —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Put on standby after xx minutes of inactivity
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: input_boolean.zendure_setting_soc_protection_disabled
+      state:
+      - 'off'
+    - condition: or
+      conditions:
+      - condition: template
+        value_template: |
+          {{ (states('sensor.zendure_total_state_of_charge') | float) <
+             states('sensor.zendure_minimum_state_of_charge') | float }}
+      - condition: template
+        value_template: |
+          {{ (states('sensor.zendure_total_state_of_charge') | float | round(0) ==
+              states('sensor.zendure_minimum_state_of_charge') | float | round(0))
+             and
+             (states('sensor.zendure_set_charge_power') | float == 1200) }}
+      alias: SOC does not match minimum configured SOC
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Standby
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Matching
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Charge Only
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Discharge Only
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Dynamic Smart Matching
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Smart Matching (Expensive)
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading + Smart Matching
+    - condition: or
+      conditions:
+      - condition: sun
+        after: sunrise
+        after_offset: 02:00:00
+        before: sunset
+        before_offset: -02:00:00
+      - alias: sensor.home_energy_meter_power lower then input_number.zendure_setting_start_charging_at
+        condition: template
+        value_template: |
+          {{ states('sensor.home_energy_meter_power') | float(0)
+             < states('input_number.zendure_setting_start_charging_at') | float(0) }}
+      enabled: true
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'off'
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'off'
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: |
+          {% set soc = states('sensor.zendure_total_state_of_charge') | float | round(0) %} {% set min_soc = states('sensor.zendure_minimum_state_of_charge') | float | round(0) %} {{ 1200 if soc < min_soc else 0 }}
+      action: rest_command.zendure_x_charge
+    - action: logbook.log
+      data:
+        message: |
+          ⚠️Battery SOC protection active — Power set to {% set soc = states('sensor.zendure_total_state_of_charge') | float |
+            round(0) %} {% set min_soc =
+            states('sensor.zendure_minimum_state_of_charge') | float | round(0) %}
+            {{ 1200 if soc < min_soc else 0 }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Charging to minimum SOC (protection)
+  - conditions:
+    - condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: trigger
+          id:
+          - system_setting_maxsoc
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: '{{ states(''sensor.zendure_maximum_state_of_charge'') | float != states(''input_number.zendure_setting_maximum_allowed_state_of_charge'')
+            | float }}'
+        - condition: trigger
+          id:
+          - control_trigger
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        setting_name: socSet
+        setting_value: '{{ (states(''input_number.zendure_setting_maximum_allowed_state_of_charge'') | int(0) * 10) }}'
+      action: rest_command.zendure_setting
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️Maximum allowed state of charge adjusted to {{ states('input_number.zendure_setting_maximum_allowed_state_of_charge') | int }}% —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Adjust maximum allowed state of charge
+  - conditions:
+    - condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: trigger
+          id:
+          - system_setting_minsoc
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: '{{ states(''sensor.zendure_minimum_state_of_charge'') | float != states(''input_number.zendure_setting_minimum_allowed_state_of_charge'')
+            | float }}'
+        - condition: trigger
+          id:
+          - control_trigger
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        setting_name: minSoc
+        setting_value: '{{ (states(''input_number.zendure_setting_minimum_allowed_state_of_charge'') | int(0) * 10) }}'
+      action: rest_command.zendure_setting
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️Minimum allowed state of charge adjusted to {{ states('input_number.zendure_setting_minimum_allowed_state_of_charge') | int }}% —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Adjust minimum allowed state of charge
+  - conditions:
+    - condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: trigger
+          id:
+          - system_setting_max_charge_power
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: '{{ states(''sensor.zendure_inverter_max_charge_power'') | float != states(''input_number.zendure_setting_max_charge_power'')
+            | float }}'
+        - condition: trigger
+          id:
+          - control_trigger
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        setting_name: chargeMaxLimit
+        setting_value: '{{ states(''input_number.zendure_setting_max_charge_power'') | int }}'
+      action: rest_command.zendure_setting
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️Maximum charging power adjusted to {{ states('input_number.zendure_setting_max_charge_power') | int }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Adjust maximum charging power
+  - conditions:
+    - condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: trigger
+          id:
+          - system_setting_max_discharge_power
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: '{{ states(''sensor.zendure_inverter_max_discharge_power'') | float != states(''input_number.zendure_setting_max_discharge_power'')
+            | float }}'
+        - condition: trigger
+          id:
+          - control_trigger
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        setting_name: inverseMaxPower
+        setting_value: '{{ states(''input_number.zendure_setting_max_discharge_power'') | int }}'
+      action: rest_command.zendure_setting
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️Maximum discharge power adjusted to {{ states('input_number.zendure_setting_max_discharge_power') | int }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: ' Adjust maximum discharge power'
+  - conditions:
+    - condition: trigger
+      id:
+      - system_setting_recommended_defaults
+      - system_setting_zendure_ip
+    sequence:
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_setting_standby_delay
+      data:
+        value: 15
+    - action: logbook.log
+      data:
+        message: '⚙️Set recommended settings — Standby delay set to 15 minutes — '
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_setting_start_charging_at
+      data:
+        value: -300
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_setting_start_discharging_at
+      data:
+        value: 100
+    - action: logbook.log
+      data:
+        message: '⚙️Set recommended settings — Start discharging at 100 watt import and start charging at -300 watt export
+          — '
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_setting_discharge_buffer
+      data:
+        value: 5
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_setting_charge_buffer
+      data:
+        value: 50
+    - action: logbook.log
+      data:
+        message: '⚙️Set recommended settings — Charge buffer set to 50 watt and discharge buffer set to 5 watt — '
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - action: input_number.set_value
+      metadata: {}
+      target:
+        entity_id: input_number.zendure_setting_minimum_allowed_state_of_charge
+      data:
+        value: 10
+    - action: input_number.set_value
+      metadata: {}
+      data:
+        value: 100
+      target:
+        entity_id: input_number.zendure_setting_maximum_allowed_state_of_charge
+    - action: logbook.log
+      data:
+        message: '⚙️Set recommended settings — Minimum allowed state of charge set to 10% and maximum allowed state of charge
+          set to 100% — '
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - action: input_text.set_value
+      target:
+        entity_id:
+        - input_text.dynamic_manual_period
+        - input_text.dynamic_manual_period_tomorrow
+      data:
+        value: ''
+    alias: Set default preferred settings
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: input_boolean.dynamic_discharging_running
+      state:
+      - 'on'
+    - condition: state
+      entity_id: sensor.dynamic_highest_price_period
+      state:
+      - 'No'
+      for:
+        hours: 0
+        minutes: 0
+        seconds: 30
+    sequence:
+    - action: input_boolean.turn_off
+      target:
+        entity_id:
+        - input_boolean.dynamic_discharging_running
+      data: {}
+    - action: logbook.log
+      data:
+        message: ⚠️Dynamic discharging running status is incorrect. Corrected to status off —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Dynamic discharging check
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: input_boolean.dynamic_charging_running
+      state:
+      - 'on'
+    - condition: state
+      entity_id: sensor.dynamic_lowest_price_period
+      state:
+      - 'No'
+      for:
+        hours: 0
+        minutes: 0
+        seconds: 30
+    sequence:
+    - action: input_boolean.turn_off
+      target:
+        entity_id:
+        - input_boolean.dynamic_charging_running
+      data: {}
+    - action: logbook.log
+      data:
+        message: ⚠️Dynamic charging running status is incorrect. Corrected to status off —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Dynamic charging check
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: template
+      value_template: '{{ states(''sensor.zendure_set_charge_power'') | float != states(''input_number.zendure_setting_max_charge_power'')
+        | float }}'
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'on'
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 15
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Quick Charge
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 10
+    sequence:
+    - action: rest_command.zendure_quick_charge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{{ states(''input_number.zendure_setting_max_charge_power'') | int }}'
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️Current charging power corrected to {{ states('input_number.zendure_setting_max_charge_power') | int }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Correct current charging power
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: template
+      value_template: '{{ states(''sensor.zendure_set_discharge_power'') | float != states(''input_number.zendure_setting_max_discharge_power'')
+        | float }}'
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'on'
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 15
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Quick Discharge
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 10
+    sequence:
+    - action: rest_command.zendure_quick_discharge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        outputLimit: '{{ states(''input_number.zendure_setting_max_discharge_power'') | int }}'
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️Current discharge power corrected to {{ states('input_number.zendure_setting_max_discharge_power') | int }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: ' Correct current discharge power'
+  - conditions:
+    - condition: trigger
+      id:
+      - heartbeat_trigger
+    sequence:
+    - action: input_datetime.set_datetime
+      metadata: {}
+      target:
+        entity_id: input_datetime.zendure_gielz_automation_last_time_executed
+      data:
+        datetime: '{{ now() }}'
+    alias: Automation Heartbeat
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: sensor.home_energy_meter_power
+        state:
+        - unavailable
+        for:
+          hours: 0
+          minutes: 1
+          seconds: 0
+      - condition: state
+        entity_id: sensor.home_energy_meter_power
+        state:
+        - unknown
+        for:
+          hours: 0
+          minutes: 1
+          seconds: 0
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Dynamic Smart Matching
+      - Dynamic Smart Matching (Expensive)
+      - Dynamic Trading + Smart Matching
+      - Smart Charge Only
+      - Smart Discharge Only
+      - Smart Matching
+    - condition: state
+      entity_id: input_boolean.dynamic_charging_running
+      state:
+      - 'off'
+    - condition: state
+      entity_id: input_boolean.dynamic_discharging_running
+      state:
+      - 'off'
+    - condition: or
+      conditions:
+      - condition: numeric_state
+        entity_id: sensor.zendure_power
+        above: 0
+      - condition: numeric_state
+        entity_id: sensor.zendure_power
+        below: 0
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: ⛔Home energy meter offline for 1 minute, emergency shutdown —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Emergency Shutdown
+  - conditions:
+    - condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: trigger
+          id:
+          - system_setting_pvexport
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: |-
+            {{ is_state('input_boolean.zendure_setting_pv_export_disabled', 'on')
+               != is_state('sensor.zendure_pv_export_mode', 'Forbidden') }}
+        - condition: trigger
+          id:
+          - control_trigger
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        setting_name: gridReverse
+        setting_value: |-
+          {{ 2 if is_state('input_boolean.zendure_setting_pv_export_disabled', 'on')
+             else 1 }}
+      action: rest_command.zendure_setting
+    - action: logbook.log
+      data:
+        message: |
+          ⚙️PV export adjusted to {{ "forbidden" if is_state('input_boolean.zendure_setting_pv_export_disabled',
+            'on')
+               else "allowed" }} —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: adjust PV export
+  - conditions:
+    - condition: state
+      entity_id: sensor.zendure_offgrid_mode
+      state:
+      - Eco
+      - Normal
+    - condition: numeric_state
+      entity_id: sensor.zendure_power_offgrid_outlet_1
+      above: 0
+    - condition: state
+      entity_id: sensor.zendure_storage_mode
+      state:
+      - RAM Memory
+    - condition: template
+      value_template: |-
+        {{ states('sensor.zendure_power_offgrid_outlet_1') | float(0) ==
+           (states('sensor.zendure_power') | float(0) | abs) }}
+    - condition: state
+      entity_id: sensor.zendure_charging_mode
+      state:
+      - Discharging
+    sequence:
+    - action: rest_command.zendure_full_standby
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: ⚠️Activate AC passthrough for offgrid —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Activate AC passthrough for offgrid
+- alias: Smart Matching Control
+  choose:
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - alias: sensor.home_energy_meter_power bigger then input_number.zendure_setting_start_discharging_at
+      condition: template
+      value_template: |
+        {{ states('sensor.home_energy_meter_power') | float(0)
+           > states('input_number.zendure_setting_start_discharging_at') | float(0) }}
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - Charging Limit Reached
+      - unknown
+    - alias: Down to the minimum configured SOC
+      condition: template
+      value_template: |
+        {{ states('sensor.zendure_total_state_of_charge') | float >
+         states('sensor.zendure_minimum_state_of_charge') | float }}
+    - condition: numeric_state
+      entity_id: sensor.zendure_power
+      above: -30
+      below: 30
+    - alias: Wait for at least two automation runs after charging
+      condition: or
+      conditions:
+      - condition: state
+        entity_id: sensor.zendure_charging_mode
+        state: Charging
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 9
+      - condition: state
+        entity_id: sensor.zendure_charging_mode
+        state: Discharging
+      - condition: state
+        entity_id: sensor.zendure_charging_mode
+        state: Standby
+    - condition: or
+      conditions:
+      - condition: or
+        conditions:
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state: Smart Matching
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state: Smart Discharge Only
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state:
+          - Dynamic Smart Matching
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state:
+          - Dynamic Trading + Smart Matching
+      - condition: and
+        conditions:
+        - condition: state
+          entity_id: sensor.dynamic_highest_price_period
+          state:
+          - 'Yes'
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state:
+          - Dynamic Smart Matching (Expensive)
+        - alias: sensor.dynamic_spread_indication bigger or equal then input_number.dynamic_setting_minimal_spread
+          condition: template
+          value_template: '{{ states(''sensor.dynamic_spread_indication'') | float >= states(''input_number.dynamic_setting_minimal_spread'')
+            | float }}'
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'off'
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'off'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: sensor.home_energy_meter_power
+        state:
+        - unknown
+        - unavailable
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        outputLimit: |-
+          {% set factor = 0.75 %}  {% set cap = states('input_number.zendure_setting_max_discharge_power') | float(0) %} {% set correction = -1 * (states('input_number.zendure_setting_discharge_buffer') | float(0)) %} {% set p1 = states('sensor.home_energy_meter_power') | float(0) %}  {% set zendure = states('sensor.zendure_power') | float(0) %}
+          {% set total = (p1 - zendure - correction) * factor %} {% set clamped_power = [ [total, 0] | max, cap ] | min %}
+          {{ clamped_power | int }}
+      action: rest_command.zendure_x_discharge
+    - action: logbook.log
+      data:
+        message: "\U0001F50BDischarging (Starting) — Power set to {% set factor = 0.75 %} \n  {% set cap = states('input_number.zendure_setting_max_discharge_power')\
+          \ | float(0) %}\n  {% set correction = -1 * (states('input_number.zendure_setting_discharge_buffer') | float(0))\
+          \ %}\n  {% set p1 = states('sensor.home_energy_meter_power') | float(0) %} \n  {% set zendure = states('sensor.zendure_power')\
+          \ | float(0) %}\n\n  {% set total = (p1 - zendure - correction) * factor %} {% set clamped_power = [\n  [total, 0] |\
+          \ max, cap ] | min %} {{ clamped_power | int }} watt —\n"
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Start discharging at +xxx watt (75% of demand)
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - Charging Limit Reached
+      - unknown
+    - alias: Down to the minimum configured SOC
+      condition: template
+      value_template: |
+        {{ states('sensor.zendure_total_state_of_charge') | float >
+         states('sensor.zendure_minimum_state_of_charge') | float }}
+    - alias: The new power to be set is different from the current battery power
+      condition: template
+      value_template: |-
+        {% set factor = 1.00 %} {% set cap =
+          states('input_number.zendure_setting_max_discharge_power') | float(0) %} {% set correction = -1 * (states('input_number.zendure_setting_discharge_buffer') | float(0)) %} {% set p1 = states('sensor.home_energy_meter_power') | float(0) %} {% set zendure = states('sensor.zendure_power') | float(0) %} {% set total = (p1 - zendure - correction) * factor %} {% set clamped_power = [ [total, 0] | max, cap ] | min %} {% set target = clamped_power | int %} {% set current_power = states('sensor.zendure_set_discharge_power') | int(0) %} {{ current_power != target }}
+    - condition: numeric_state
+      entity_id: sensor.zendure_power
+      below: 0
+    - condition: or
+      conditions:
+      - condition: or
+        conditions:
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state: Smart Matching
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state: Smart Discharge Only
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state:
+          - Dynamic Smart Matching
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state:
+          - Dynamic Trading + Smart Matching
+      - condition: and
+        conditions:
+        - condition: state
+          entity_id: sensor.dynamic_highest_price_period
+          state:
+          - 'Yes'
+        - condition: state
+          entity_id: input_select.zendure_operation_mode
+          state:
+          - Dynamic Smart Matching (Expensive)
+        - alias: sensor.dynamic_spread_indication bigger or equal then input_number.dynamic_setting_minimal_spread
+          condition: template
+          value_template: '{{ states(''sensor.dynamic_spread_indication'') | float >= states(''input_number.dynamic_setting_minimal_spread'')
+            | float }}'
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'off'
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'off'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: sensor.home_energy_meter_power
+        state:
+        - unknown
+        - unavailable
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        outputLimit: |-
+          {% set factor = 1.00 %}  {% set cap = states('input_number.zendure_setting_max_discharge_power') | float(0) %} {% set correction = -1 * (states('input_number.zendure_setting_discharge_buffer') | float(0)) %} {% set p1 = states('sensor.home_energy_meter_power') | float(0) %}  {% set zendure = states('sensor.zendure_power') | float(0) %}
+          {% set total = (p1 - zendure - correction) * factor %} {% set clamped_power = [ [total, 0] | max, cap ] | min %} {{ clamped_power | int }}
+      action: rest_command.zendure_x_discharge_balancing
+    - action: logbook.log
+      data:
+        message: "⚡Discharging (Balancing) — Power set to {% set factor = 1.00 %} \n  {% set cap = states('input_number.zendure_setting_max_discharge_power')\
+          \ | float(0) %}\n  {% set correction = -1 * (states('input_number.zendure_setting_discharge_buffer') | float(0))\
+          \ %}\n  {% set p1 = states('sensor.home_energy_meter_power') | float(0) %} \n  {% set zendure = states('sensor.zendure_power')\
+          \ | float(0) %}\n\n  {% set total = (p1 - zendure - correction) * factor %} {% set clamped_power = [\n  [total, 0] |\
+          \ max, cap ] | min %} {{ clamped_power | int }} watt —\n"
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: During discharge balance to +xxx watt (100% of the demand)
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - unknown
+      - Discharge Limit Reached
+    - alias: Home energy meter power is below the charging start threshold
+      condition: template
+      value_template: |
+        {{ states('sensor.home_energy_meter_power') | float(0)
+           < states('input_number.zendure_setting_start_charging_at') | float(0) }}
+    - alias: Below the configured maximum SOC
+      condition: template
+      value_template: "      {{ states('sensor.zendure_total_state_of_charge') | float(0) < \n         states('sensor.zendure_maximum_state_of_charge')\
+        \ | float(0) }}"
+    - condition: numeric_state
+      entity_id: sensor.zendure_power
+      above: -30
+      below: 30
+    - condition: or
+      conditions:
+      - condition: template
+        value_template: |
+          {{ states('sensor.zendure_total_state_of_charge') | float | round(0) >=
+             states('sensor.zendure_minimum_state_of_charge') | float | round(0) }}
+        alias: SOC is at or above the minimum
+      - condition: state
+        entity_id: input_boolean.zendure_setting_soc_protection_disabled
+        state:
+        - 'on'
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Matching
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Charge Only
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Dynamic Smart Matching
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Smart Matching (Expensive)
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading + Smart Matching
+    - alias: Wait for at least two automation runs after discharging
+      condition: or
+      conditions:
+      - condition: state
+        entity_id: sensor.zendure_charging_mode
+        state: Discharging
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 9
+          milliseconds: 0
+      - condition: state
+        entity_id: sensor.zendure_charging_mode
+        state: Charging
+      - condition: state
+        entity_id: sensor.zendure_charging_mode
+        state: Standby
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'off'
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'off'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: sensor.home_energy_meter_power
+        state:
+        - unknown
+        - unavailable
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{% set factor = 0.75 %} {% set cap = states(''input_number.zendure_setting_max_charge_power'') | float(0)
+          %} {% set export_correction = states(''input_number.zendure_setting_charge_buffer'') | float(0) %} {% set p1 = states(''sensor.home_energy_meter_power'')
+          | float(0) %} {% set zendure = states(''sensor.zendure_power'') | float(0) %} {% set difference = zendure - p1 - export_correction
+          %} {% set clamped_power = difference * factor if difference > 0 else 0 %} {% set clamped_power = clamped_power if clamped_power < cap else cap
+          %} {{ clamped_power | int }}'
+      action: rest_command.zendure_x_charge
+    - action: logbook.log
+      data:
+        message: |
+          🔋Charging (Starting) — Power set to {% set factor = 0.75 %}
+            {% set cap = states('input_number.zendure_setting_max_charge_power') | float(0) %}
+            {% set export_correction = states('input_number.zendure_setting_charge_buffer') | float(0) %}
+            {% set p1 = states('sensor.home_energy_meter_power') | float(0) %}
+            {% set zendure = states('sensor.zendure_power') | float(0) %}
+            {% set difference = zendure - p1 - export_correction %}
+            {% set clamped_power = difference * factor if difference > 0 else 0 %}
+            {% set clamped_power = clamped_power if clamped_power < cap else cap %}
+            {{ clamped_power | int }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: ' Start charging at -xxx watt (75% of demand)'
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - unknown
+      - Discharge Limit Reached
+    - alias: The new power to be set is different from the current battery power
+      condition: template
+      value_template: |-
+        {% set factor = 1.00 %} {% set cap =
+          states('input_number.zendure_setting_max_charge_power') | float(0) %} {% set export_correction = states('input_number.zendure_setting_charge_buffer') | float(0) %} {% set p1 = states('sensor.home_energy_meter_power') | float(0) %} {% set zendure = states('sensor.zendure_power') | float(0) %} {% set difference = (zendure - p1 - export_correction) * factor %} {% set clamped_power = [ [difference, 0] | max, cap ] | min %} {% set target = clamped_power | int %} {% set current_power = states('sensor.zendure_set_charge_power') | int(0) %} {{ current_power != target }}
+    - alias: Below the configured maximum SOC
+      condition: template
+      value_template: "      {{ states('sensor.zendure_total_state_of_charge') | float(0) < \n         states('sensor.zendure_maximum_state_of_charge')\
+        \ | float(0) }}"
+    - condition: template
+      value_template: '{{ this.attributes.current == 0 }}'
+    - condition: numeric_state
+      entity_id: sensor.zendure_power
+      above: 0
+    - condition: or
+      conditions:
+      - condition: template
+        value_template: |
+          {{ states('sensor.zendure_total_state_of_charge') | float | round(0) >=
+             states('sensor.zendure_minimum_state_of_charge') | float | round(0) }}
+        alias: SOC is at or above the minimum
+      - condition: state
+        entity_id: input_boolean.zendure_setting_soc_protection_disabled
+        state:
+        - 'on'
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Matching
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Smart Charge Only
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state: Dynamic Smart Matching
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Smart Matching (Expensive)
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading + Smart Matching
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'off'
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'off'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: sensor.home_energy_meter_power
+        state:
+        - unknown
+        - unavailable
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{% set factor = 1.00 %}{% set cap = states(''input_number.zendure_setting_max_charge_power'') | float(0)
+          %} {% set export_correction = states(''input_number.zendure_setting_charge_buffer'') | float(0) %} {% set p1 = states(''sensor.home_energy_meter_power'')
+          | float(0) %} {% set zendure = states(''sensor.zendure_power'') | float(0) %} {% set difference = zendure - p1 - export_correction
+          %} {% set clamped_power = difference * factor if difference > 0 else 0 %} {% set clamped_power = clamped_power if clamped_power < cap else cap
+          %} {{ clamped_power | int }}'
+      action: rest_command.zendure_x_charge_balancing
+    - action: logbook.log
+      data:
+        message: |
+          ⚡Charging (Balancing) — Power set to {% set factor = 1.00 %}
+            {% set cap = states('input_number.zendure_setting_max_charge_power') | float(0) %}
+            {% set export_correction = states('input_number.zendure_setting_charge_buffer') | float(0) %}
+            {% set p1 = states('sensor.home_energy_meter_power') | float(0) %}
+            {% set zendure = states('sensor.zendure_power') | float(0) %}
+            {% set difference = zendure - p1 - export_correction %}
+            {% set clamped_power = difference * factor if difference > 0 else 0 %}
+            {% set clamped_power = clamped_power if clamped_power < cap else cap %}
+            {{ clamped_power | int }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: During charging balance to -xxx watt (100% of the demand)
+- alias: Manual Control
+  choose:
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Manual
+    - condition: numeric_state
+      entity_id: input_number.zendure_manual_power
+      above: -1
+    - condition: template
+      value_template: |-
+        {% set power = states('input_number.zendure_manual_power') | int %}
+        {{ power | abs != states('sensor.zendure_set_charge_power') | int
+           or (power > 0 and is_state('sensor.zendure_mqtt_acmode', '2')) }}
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{{ states(''input_number.zendure_manual_power'') | int | abs }}'
+      action: rest_command.zendure_x_charge
+    - action: logbook.log
+      data:
+        message: |
+          ⚡Manual (Charging) — Power set to {{ states('input_number.zendure_manual_power') | int | abs }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Manual charging
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state:
+      - Manual
+    - condition: numeric_state
+      entity_id: input_number.zendure_manual_power
+      below: 1
+    - condition: template
+      value_template: |-
+        {% set power = states('input_number.zendure_manual_power') | int %}
+        {{ power | abs != states('sensor.zendure_set_discharge_power') | int
+           or (power < 0 and is_state('sensor.zendure_mqtt_acmode', '1')) }}
+    sequence:
+    - data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        outputLimit: '{{ states(''input_number.zendure_manual_power'') | int | abs }}'
+      action: rest_command.zendure_x_discharge
+    - action: logbook.log
+      data:
+        message: |
+          ⚡Manual (Discharging) — Power set to {{ states('input_number.zendure_manual_power') | int | abs }} watt —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Manual discharging
+- alias: Dynamic Control (Nordpool HACS sensor required)
+  choose:
+  - conditions:
+    - condition: trigger
+      id:
+      - dynamic_midnight
+    - condition: template
+      value_template: '{{ states(''input_text.dynamic_setting_nordpool_sensor'').lower().startswith(''sensor'') }}'
+      alias: A Nord Pool sensor is configured
+    sequence:
+    - alias: Copy tomorrow's cheapest period to today
+      target:
+        entity_id: input_number.dynamic_lowest_price_x_period
+      data:
+        value: '{{ states(''input_number.dynamic_lowest_price_x_period_tomorrow'') | float }}'
+      action: input_number.set_value
+    - alias: Copy tomorrow's most expensive period to today
+      target:
+        entity_id: input_number.dynamic_highest_price_x_period
+      data:
+        value: '{{ states(''input_number.dynamic_highest_price_x_period_tomorrow'') | float }}'
+      action: input_number.set_value
+    - alias: Copy tomorrow's manual period to today
+      target:
+        entity_id: input_text.dynamic_manual_period
+      data:
+        value: '{{ states(''input_text.dynamic_manual_period_tomorrow'') }}'
+      action: input_text.set_value
+    - alias: Reset tomorrow's manual period
+      target:
+        entity_id: input_text.dynamic_manual_period_tomorrow
+      data:
+        value: ''
+      action: input_text.set_value
+    - action: logbook.log
+      data:
+        message: ⚙️Dynamic period settings copied from tomorrow to today —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Set dynamic manual periods from tomorrow into today
+  - conditions:
+    - condition: trigger
+      id:
+      - dynamic_cheap_period_ended
+      - dynamic_expensive_period_ended
+      - dynamic_minimum_spread_changed
+    - condition: template
+      value_template: '{{ states(''input_text.dynamic_setting_nordpool_sensor'').lower().startswith(''sensor'') }}'
+      alias: A Nord Pool sensor is configured
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: input_boolean.dynamic_charging_running
+        state:
+        - 'off'
+      - condition: state
+        entity_id: input_boolean.dynamic_discharging_running
+        state:
+        - 'off'
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Smart Matching (Expensive)
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading
+    - condition: or
+      conditions:
+      - condition: numeric_state
+        entity_id: sensor.zendure_power
+        above: 0
+      - condition: numeric_state
+        entity_id: sensor.zendure_power
+        below: 0
+    sequence:
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: 💲Dynamic expensive/cheap period complete back to standby  —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Dynamic expensive/cheap period finished, back to standby
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: template
+      value_template: '{{ states(''input_text.dynamic_setting_nordpool_sensor'').lower().startswith(''sensor'') }}'
+      alias: A Nord Pool sensor is configured
+    - condition: state
+      entity_id: sensor.dynamic_lowest_price_period
+      state: 'Yes'
+    - condition: state
+      entity_id: input_boolean.dynamic_recently_charged
+      state: 'on'
+      for:
+        hours: 0
+        minutes: 0
+        seconds: 0
+    - condition: or
+      conditions:
+      - alias: SOC 10% lower than maximum set SOC
+        condition: template
+        value_template: "{{ states('sensor.zendure_total_state_of_charge') | float(0) <= \n   (states('sensor.zendure_maximum_state_of_charge')\
+          \ | float(0) - 10) }}\n"
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading
+    sequence:
+    - action: input_boolean.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: input_boolean.dynamic_recently_charged
+    alias: Dynamic recently charged off when below 90% SOC or during Dynamic Trading
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: template
+      value_template: '{{ states(''input_text.dynamic_setting_nordpool_sensor'').lower().startswith(''sensor'') }}'
+      alias: A Nord Pool sensor is configured
+    - condition: state
+      entity_id: input_select.zendure_operation_mode
+      state: Dynamic Smart Matching
+    - condition: state
+      entity_id: sensor.dynamic_lowest_price_period
+      state: 'Yes'
+    - condition: state
+      entity_id: input_boolean.dynamic_recently_charged
+      state: 'off'
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - Discharge Limit Reached
+      - unknown
+    - alias: SOC lower than maximum set SOC
+      condition: template
+      value_template: "      {{ states('sensor.zendure_total_state_of_charge') | float(0) < \n         states('sensor.zendure_maximum_state_of_charge')\
+        \ | float(0) }}"
+    - alias: sensor.dynamic_spread_indication_dsc higher or equal as input_number.dynamic_setting_minimal_spread
+      condition: template
+      value_template: '{{ states(''sensor.dynamic_spread_indication_dsc'') | float >= states(''input_number.dynamic_setting_minimal_spread'')
+        | float }}'
+    - condition: state
+      entity_id: input_boolean.dynamic_charging_running
+      state:
+      - 'off'
+    sequence:
+    - action: input_boolean.turn_on
+      data: {}
+      target:
+        entity_id:
+        - input_boolean.dynamic_charging_running
+    - action: rest_command.zendure_save_in_ram
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 5
+        milliseconds: 0
+    - action: rest_command.zendure_quick_charge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{{ states(''input_number.zendure_setting_max_charge_power'') | int }}'
+    - action: logbook.log
+      data:
+        message: 💲Dynamic Smart Matching cheap charging started —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - wait_for_trigger:
+      - entity_id: sensor.dynamic_lowest_price_period
+        to: 'No'
+        trigger: state
+      - alias: Configured maximum SOC reached
+        trigger: template
+        value_template: |
+          {{ states('sensor.zendure_total_state_of_charge') | float(0) >=
+             states('sensor.zendure_maximum_state_of_charge') | float(0) }}
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 15
+      - trigger: state
+        entity_id:
+        - input_select.zendure_operation_mode
+      - trigger: state
+        entity_id:
+        - input_number.dynamic_setting_minimal_spread
+      - trigger: state
+        entity_id:
+        - sensor.dynamic_spread_indication_dsc
+      continue_on_timeout: false
+    - action: input_boolean.turn_off
+      target:
+        entity_id:
+        - input_boolean.dynamic_charging_running
+      data: {}
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: input_boolean.turn_on
+      data: {}
+      target:
+        entity_id: input_boolean.dynamic_recently_charged
+    - action: logbook.log
+      data:
+        message: 💲Dynamic Smart Matching cheap charging complete   —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Dynamic Smart Matching cheap charging
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: template
+      value_template: '{{ states(''input_text.dynamic_setting_nordpool_sensor'').lower().startswith(''sensor'') }}'
+      alias: A Nord Pool sensor is configured
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Smart Matching (Expensive)
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading + Smart Matching
+    - condition: state
+      entity_id: sensor.dynamic_lowest_price_period
+      state: 'Yes'
+    - condition: state
+      entity_id: input_boolean.dynamic_recently_charged
+      state: 'off'
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - Discharge Limit Reached
+      - unknown
+    - alias: SOC lower than maximum set SOC
+      condition: template
+      value_template: "      {{ states('sensor.zendure_total_state_of_charge') | float(0) < \n         states('sensor.zendure_maximum_state_of_charge')\
+        \ | float(0) }}"
+    - alias: sensor.dynamic_spread_indication higher or equal as input_number.dynamic_setting_minimal_spread
+      condition: template
+      value_template: '{{ states(''sensor.dynamic_spread_indication'') | float >= states(''input_number.dynamic_setting_minimal_spread'')
+        | float }}'
+    - condition: state
+      entity_id: input_boolean.dynamic_charging_running
+      state:
+      - 'off'
+    sequence:
+    - action: input_boolean.turn_on
+      data: {}
+      target:
+        entity_id:
+        - input_boolean.dynamic_charging_running
+    - action: rest_command.zendure_save_in_ram
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 5
+        milliseconds: 0
+    - action: rest_command.zendure_quick_charge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        inputLimit: '{{ states(''input_number.zendure_setting_max_charge_power'') | int }}'
+    - action: logbook.log
+      data:
+        message: 💲Dynamic cheap charging started —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - wait_for_trigger:
+      - entity_id: sensor.dynamic_lowest_price_period
+        to: 'No'
+        trigger: state
+      - alias: Configured maximum SOC reached
+        trigger: template
+        value_template: |
+          {{ states('sensor.zendure_total_state_of_charge') | float(0) >=
+             states('sensor.zendure_maximum_state_of_charge') | float(0) }}
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 15
+      - trigger: state
+        entity_id:
+        - input_select.zendure_operation_mode
+      - trigger: state
+        entity_id:
+        - input_number.dynamic_setting_minimal_spread
+      - trigger: state
+        entity_id:
+        - sensor.dynamic_spread_indication
+      continue_on_timeout: false
+    - action: input_boolean.turn_off
+      target:
+        entity_id:
+        - input_boolean.dynamic_charging_running
+      data: {}
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: input_boolean.turn_on
+      data: {}
+      target:
+        entity_id: input_boolean.dynamic_recently_charged
+    - action: logbook.log
+      data:
+        message: 💲Dynamic cheap charging complete  —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Dynamic cheap charging
+  - conditions:
+    - condition: trigger
+      id:
+      - control_trigger
+    - condition: template
+      value_template: '{{ states(''input_text.dynamic_setting_nordpool_sensor'').lower().startswith(''sensor'') }}'
+      alias: A Nord Pool sensor is configured
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading
+      - condition: state
+        entity_id: input_select.zendure_operation_mode
+        state:
+        - Dynamic Trading + Smart Matching
+    - condition: state
+      entity_id: sensor.zendure_soc_limit_status
+      state:
+      - Normal Operation
+      - Charging Limit Reached
+      - unknown
+    - alias: Up to the minimum configured SOC
+      condition: template
+      value_template: |
+        {{ states('sensor.zendure_total_state_of_charge') | float >
+         states('sensor.zendure_minimum_state_of_charge') | float }}
+    - condition: state
+      entity_id: sensor.dynamic_highest_price_period
+      state:
+      - 'Yes'
+    - alias: sensor.dynamic_spread_indication higher or equal as input_number.dynamic_setting_minimal_spread
+      condition: template
+      value_template: '{{ states(''sensor.dynamic_spread_indication'') | float >= states(''input_number.dynamic_setting_minimal_spread'')
+        | float }}'
+    - condition: state
+      entity_id: input_boolean.dynamic_discharging_running
+      state:
+      - 'off'
+    sequence:
+    - action: input_boolean.turn_on
+      data: {}
+      target:
+        entity_id:
+        - input_boolean.dynamic_discharging_running
+    - action: rest_command.zendure_save_in_ram
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 5
+        milliseconds: 0
+    - action: rest_command.zendure_quick_discharge
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+        outputLimit: '{{ states(''input_number.zendure_setting_max_discharge_power'') | int }}'
+    - action: logbook.log
+      data:
+        message: 💲Dynamic expensive discharge started —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    - wait_for_trigger:
+      - alias: Configured minimum SOC reached
+        trigger: template
+        value_template: |-
+          {{ states('sensor.zendure_total_state_of_charge') | float <=
+             states('sensor.zendure_minimum_state_of_charge') | float }}
+        for:
+          hours: 0
+          minutes: 0
+          seconds: 15
+      - entity_id:
+        - sensor.dynamic_highest_price_period
+        to:
+        - 'No'
+        trigger: state
+      - trigger: state
+        entity_id:
+        - input_select.zendure_operation_mode
+      - trigger: state
+        entity_id:
+        - input_number.dynamic_setting_minimal_spread
+      - trigger: state
+        entity_id:
+        - sensor.dynamic_spread_indication
+      continue_on_timeout: false
+    - action: input_boolean.turn_off
+      target:
+        entity_id:
+        - input_boolean.dynamic_discharging_running
+      data: {}
+    - action: rest_command.zendure_stop_with_everything
+      data:
+        sn: '{{ states(''sensor.zendure_serial_number'') }}'
+    - action: logbook.log
+      data:
+        message: 💲Dynamic expensive discharge complete  —
+        entity_id: input_select.zendure_operation_mode
+        name: ' '
+    alias: Dynamic expensive discharging
+mode: parallel
