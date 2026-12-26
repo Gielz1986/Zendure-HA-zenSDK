@@ -59,7 +59,7 @@ homeassistant:
 
 MQTT supplies live battery readings. The modified automation reads `/properties/report` at Home Assistant startup and every 30 seconds while enabled, to get values such as SOC-limit and PV status that we did not see on MQTT. The existing five-second control loop and REST write actions are kept. Those REST-supplied values can be up to about 30 seconds behind. Control waits if a required MQTT topic stops updating for 30 seconds or a valid REST report is missing. Disabling this automation stops its battery GETs; HomeWizard and the GitHub release check are unchanged.
 
-**What was tested:** The upgrade from REST, live MQTT readings, the 30-second REST refresh, and manual discharge were verified on one SolarFlow 1600 AC+ with one battery pack. The fix for switching direction at the same wattage was tested offline, not on the battery. Other models, multiple packs, and proxies have not been tested.
+**What was tested:** The upgrade from REST, live MQTT readings, the 30-second REST refresh, and manual discharge were verified on one SolarFlow 1600 AC+ with one battery pack. We also verified that the inverter switched from discharge mode back to charge mode when Manual power changed from `-30 W` to `+30 W`. Other models, multiple packs, and proxies have not been tested.
 
 1. Configure [Home Assistant MQTT](https://www.home-assistant.io/integrations/mqtt/) on the same broker your Zendure uses and turn the battery on. In Home Assistant, go to **Settings → Devices & services → MQTT → Configure**. Under **Listen to a topic**, enter `Zendure/#` and select **Start listening**. Wait for messages like these (the IDs are examples):
    - `Zendure/sensor/HEAD123/electricLevel` → `HEAD_ID` is `HEAD123`, the part between `sensor/` and `/electricLevel`.
@@ -73,7 +73,7 @@ MQTT supplies live battery readings. The modified automation reads `/properties/
 
 **Already seeing `_2` IDs?** Keep the battery automation disabled and follow the backup and bulk deletion steps above for the retired REST sensors. In **Entities**, select the `_2` replacements and choose **Recreate entity IDs of selected**. Confirm only if the preview shows the exact original IDs. If it suggests a different ID, set that sensor's original ID manually before enabling control.
 
-The MQTT sensors for the head unit and pack appear under one device: **Zendure SolarFlow 1600 AC+**. Its identifier and serial number are based on `HEAD_ID`. The dashboard still uses the existing sensor entity IDs. The total battery level updates as soon as the head unit publishes `electricLevel`; it does not need a REST snapshot or an enabled automation.
+The MQTT sensors for the head unit and pack appear under one device: **Zendure SolarFlow 1600 AC+**. Its identifier and serial number are based on `HEAD_ID`. The dashboard still uses the existing sensor entity IDs. With one pack, the unused battery slots remain unavailable and hidden on the dashboard. The total battery level updates as soon as the head unit publishes `electricLevel`; it does not need a REST snapshot or an enabled automation.
 
 To switch back, disable the automation, remove the MQTT package, restore the original package and automation YAML, and verify the original entity IDs before enabling it. Keep files with your real device IDs out of Git.
 

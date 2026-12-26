@@ -1210,9 +1210,17 @@ template:
         {% set head = {'packInputPower': states('sensor.zendure_mqtt_packinputpower') | int(none), 'outputPackPower': states('sensor.zendure_mqtt_outputpackpower') | int(none), 'outputHomePower': states('sensor.zendure_mqtt_outputhomepower') | int(none), 'electricLevel': states('sensor.zendure_mqtt_electriclevel') | int(none), 'gridInputPower': states('sensor.zendure_mqtt_gridinputpower') | int(none), 'solarInputPower': states('sensor.zendure_mqtt_solarinputpower') | int(none), 'gridOffPower': states('sensor.zendure_mqtt_gridoffpower') | int(none), 'hyperTmp': states('sensor.zendure_mqtt_hypertmp') | int(none), 'socStatus': states('sensor.zendure_mqtt_socstatus') | int(none), 'acMode': states('sensor.zendure_mqtt_acmode') | int(none), 'socSet': states('sensor.zendure_mqtt_socset') | int(none), 'minSoc': states('sensor.zendure_mqtt_minsoc') | int(none), 'inverseMaxPower': states('sensor.zendure_mqtt_inversemaxpower') | int(none), 'outputLimit': states('sensor.zendure_mqtt_outputlimit') | int(none), 'inputLimit': states('sensor.zendure_mqtt_inputlimit') | int(none)} -%}
         {% set pack = {'socLevel': states('sensor.zendure_mqtt_pack_soclevel') | int(none), 'state': states('sensor.zendure_mqtt_pack_state') | int(none), 'power': states('sensor.zendure_mqtt_pack_power') | int(none), 'maxTemp': states('sensor.zendure_mqtt_pack_maxtemp') | int(none), 'maxVol': states('sensor.zendure_mqtt_pack_maxvol') | int(none), 'minVol': states('sensor.zendure_mqtt_pack_minvol') | int(none)} -%}
         {% if base is mapping and none not in head.values() and none not in pack.values() -%}
+          {% set packs = [dict(base.packData[0].items() | list + pack.items() | list)] -%}
+          {% set order = states('input_text.zendure_2400_ac_batterij_volgorde') -%}
+          {% set slots = range(1, 7) if order in ['unknown', 'unavailable', ''] else order.split(';') -%}
+          {% set ns = namespace(display=[]) -%}
+          {% for slot in slots[:6] -%}
+            {% set index = (slot | int(0)) - 1 -%}
+            {% set ns.display = ns.display + [packs[index] if 0 <= index < packs | length else none] -%}
+          {% endfor -%}
           {{ dict(sn=base.sn, product=base.product,
                   properties=dict(base.properties.items() | list + head.items() | list),
-                  packData=[dict(base.packData[0].items() | list + pack.items() | list)]) }}
+                  packData=packs, displayPacks=ns.display) }}
         {%- else -%}
           {{ none }}
         {%- endif %}
@@ -1231,187 +1239,85 @@ template:
     unique_id: zendure_2400_ac_batterij_1_celbalans_status
     icon: mdi:battery-heart-variant
     default_entity_id: sensor.zendure_2400_ac_batterij_1_celbalans_status
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown','unavailable',''] %}
-        {% set p = packdata[0] %}
-        {% set d = p['maxVol'] - p['minVol'] %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
         {{ 'Uitstekend' if d <= 2 else
-           'Goed' if d <= 5 else
-           'Lichte onbalans' if d <= 8 else
-           'Onbalans' }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[0] | int) - 1 %}
-        {% if idx < packdata | length %}
-          {% set p = packdata[idx] %}
-          {% set d = p['maxVol'] - p['minVol'] %}
-          {{ 'Uitstekend' if d <= 2 else
-             'Goed' if d <= 5 else
-             'Lichte onbalans' if d <= 8 else
-             'Onbalans' }}
-        {% else %}
-          unknown
-        {% endif %}
-      {% endif %}
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
       {% endif %}
   - name: Zendure 2400 AC Batterij 2 Celbalans Status
     unique_id: zendure_2400_ac_batterij_2_celbalans_status
     icon: mdi:battery-heart-variant
     default_entity_id: sensor.zendure_2400_ac_batterij_2_celbalans_status
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown','unavailable',''] %}
-        {% set p = packdata[1] %}
-        {% set d = p['maxVol'] - p['minVol'] %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
         {{ 'Uitstekend' if d <= 2 else
-           'Goed' if d <= 5 else
-           'Lichte onbalans' if d <= 8 else
-           'Onbalans' }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[1] | int) - 1 %}
-        {% if idx < packdata | length %}
-          {% set p = packdata[idx] %}
-          {% set d = p['maxVol'] - p['minVol'] %}
-          {{ 'Uitstekend' if d <= 2 else
-             'Goed' if d <= 5 else
-             'Lichte onbalans' if d <= 8 else
-             'Onbalans' }}
-        {% else %}
-          unknown
-        {% endif %}
-      {% endif %}
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
       {% endif %}
   - name: Zendure 2400 AC Batterij 3 Celbalans Status
     unique_id: zendure_2400_ac_batterij_3_celbalans_status
     icon: mdi:battery-heart-variant
     default_entity_id: sensor.zendure_2400_ac_batterij_3_celbalans_status
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown','unavailable',''] %}
-        {% set p = packdata[2] %}
-        {% set d = p['maxVol'] - p['minVol'] %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
         {{ 'Uitstekend' if d <= 2 else
-           'Goed' if d <= 5 else
-           'Lichte onbalans' if d <= 8 else
-           'Onbalans' }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[2] | int) - 1 %}
-        {% if idx < packdata | length %}
-          {% set p = packdata[idx] %}
-          {% set d = p['maxVol'] - p['minVol'] %}
-          {{ 'Uitstekend' if d <= 2 else
-             'Goed' if d <= 5 else
-             'Lichte onbalans' if d <= 8 else
-             'Onbalans' }}
-        {% else %}
-          unknown
-        {% endif %}
-      {% endif %}
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
       {% endif %}
   - name: Zendure 2400 AC Batterij 4 Celbalans Status
     unique_id: zendure_2400_ac_batterij_4_celbalans_status
     icon: mdi:battery-heart-variant
     default_entity_id: sensor.zendure_2400_ac_batterij_4_celbalans_status
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown','unavailable',''] %}
-        {% set p = packdata[3] %}
-        {% set d = p['maxVol'] - p['minVol'] %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
         {{ 'Uitstekend' if d <= 2 else
-           'Goed' if d <= 5 else
-           'Lichte onbalans' if d <= 8 else
-           'Onbalans' }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[3] | int) - 1 %}
-        {% if idx < packdata | length %}
-          {% set p = packdata[idx] %}
-          {% set d = p['maxVol'] - p['minVol'] %}
-          {{ 'Uitstekend' if d <= 2 else
-             'Goed' if d <= 5 else
-             'Lichte onbalans' if d <= 8 else
-             'Onbalans' }}
-        {% else %}
-          unknown
-        {% endif %}
-      {% endif %}
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
       {% endif %}
   - name: Zendure 2400 AC Batterij 5 Celbalans Status
     unique_id: zendure_2400_ac_batterij_5_celbalans_status
     icon: mdi:battery-heart-variant
     default_entity_id: sensor.zendure_2400_ac_batterij_5_celbalans_status
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown','unavailable',''] %}
-        {% set p = packdata[4] %}
-        {% set d = p['maxVol'] - p['minVol'] %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
         {{ 'Uitstekend' if d <= 2 else
-           'Goed' if d <= 5 else
-           'Lichte onbalans' if d <= 8 else
-           'Onbalans' }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[4] | int) - 1 %}
-        {% if idx < packdata | length %}
-          {% set p = packdata[idx] %}
-          {% set d = p['maxVol'] - p['minVol'] %}
-          {{ 'Uitstekend' if d <= 2 else
-             'Goed' if d <= 5 else
-             'Lichte onbalans' if d <= 8 else
-             'Onbalans' }}
-        {% else %}
-          unknown
-        {% endif %}
-      {% endif %}
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
       {% endif %}
   - name: Zendure 2400 AC Batterij 6 Celbalans Status
     unique_id: zendure_2400_ac_batterij_6_celbalans_status
     icon: mdi:battery-heart-variant
     default_entity_id: sensor.zendure_2400_ac_batterij_6_celbalans_status
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown','unavailable',''] %}
-        {% set p = packdata[5] %}
-        {% set d = p['maxVol'] - p['minVol'] %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
         {{ 'Uitstekend' if d <= 2 else
-           'Goed' if d <= 5 else
-           'Lichte onbalans' if d <= 8 else
-           'Onbalans' }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[5] | int) - 1 %}
-        {% if idx < packdata | length %}
-          {% set p = packdata[idx] %}
-          {% set d = p['maxVol'] - p['minVol'] %}
-          {{ 'Uitstekend' if d <= 2 else
-             'Goed' if d <= 5 else
-             'Lichte onbalans' if d <= 8 else
-             'Onbalans' }}
-        {% else %}
-          unknown
-        {% endif %}
-      {% endif %}
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
       {% endif %}
   - name: Zendure 2400 AC PV Doorvoer
     unique_id: Zendure_2400_AC_PV_Doorvoer
@@ -1634,114 +1540,60 @@ template:
     unit_of_measurement: '%'
     state_class: measurement
     default_entity_id: sensor.zendure_2400_ac_batterij_1_laadpercentage
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {{ packdata[0]['socLevel'] }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[0] | int) - 1 %}
-        {{ packdata[idx]['socLevel'] if idx < packdata | length else 'unknown' }}
-      {% endif %}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 2 Laadpercentage
     unique_id: Zendure_2400_AC_Batterij_2_Laadpercentage
     device_class: battery
     unit_of_measurement: '%'
     state_class: measurement
     default_entity_id: sensor.zendure_2400_ac_batterij_2_laadpercentage
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {{ packdata[1]['socLevel'] }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[1] | int) - 1 %}
-        {{ packdata[idx]['socLevel'] if idx < packdata | length else 'unknown' }}
-      {% endif %}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 3 Laadpercentage
     unique_id: Zendure_2400_AC_Batterij_3_Laadpercentage
     device_class: battery
     unit_of_measurement: '%'
     state_class: measurement
     default_entity_id: sensor.zendure_2400_ac_batterij_3_laadpercentage
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {{ packdata[2]['socLevel'] }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[2] | int) - 1 %}
-        {{ packdata[idx]['socLevel'] if idx < packdata | length else 'unknown' }}
-      {% endif %}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 4 Laadpercentage
     unique_id: Zendure_2400_AC_Batterij_4_Laadpercentage
     device_class: battery
     unit_of_measurement: '%'
     state_class: measurement
     default_entity_id: sensor.zendure_2400_ac_batterij_4_laadpercentage
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {{ packdata[3]['socLevel'] }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[3] | int) - 1 %}
-        {{ packdata[idx]['socLevel'] if idx < packdata | length else 'unknown' }}
-      {% endif %}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 5 Laadpercentage
     unique_id: Zendure_2400_AC_Batterij_5_Laadpercentage
     device_class: battery
     unit_of_measurement: '%'
     state_class: measurement
     default_entity_id: sensor.zendure_2400_ac_batterij_5_laadpercentage
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {{ packdata[4]['socLevel'] }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[4] | int) - 1 %}
-        {{ packdata[idx]['socLevel'] if idx < packdata | length else 'unknown' }}
-      {% endif %}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 6 Laadpercentage
     unique_id: Zendure_2400_AC_Batterij_6_Laadpercentage
     device_class: battery
     unit_of_measurement: '%'
     state_class: measurement
     default_entity_id: sensor.zendure_2400_ac_batterij_6_laadpercentage
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% if not packdata %}
-        unknown
-      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {{ packdata[5]['socLevel'] }}
-      {% else %}
-        {% set idx = (volgorde_raw.split(';')[5] | int) - 1 %}
-        {{ packdata[idx]['socLevel'] if idx < packdata | length else 'unknown' }}
-      {% endif %}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
   - name: Zendure 2400 AC Relais Stand
     unique_id: Zendure_2400_AC_Relais_Stand
     icon: mdi:swap-vertical-bold
@@ -1841,17 +1693,10 @@ template:
     device_class: temperature
     icon: mdi:thermometer
     default_entity_id: sensor.zendure_2400_ac_batterij_1_temperatuur
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% if volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {% set pack_index = 0 %}
-      {% else %}
-        {% set volgorde = volgorde_raw.split(';') %}
-        {% set pack_index = (volgorde[0] | int) - 1 %}
-      {% endif %} {% set maxTemp = value_json['packData'][pack_index]['maxTemp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 2 Temperatuur
     unique_id: Zendure_2400_AC_Batterij_2_Temperatuur
     unit_of_measurement: °C
@@ -1859,17 +1704,10 @@ template:
     device_class: temperature
     icon: mdi:thermometer
     default_entity_id: sensor.zendure_2400_ac_batterij_2_temperatuur
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% if volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {% set pack_index = 1 %}
-      {% else %}
-        {% set volgorde = volgorde_raw.split(';') %}
-        {% set pack_index = (volgorde[1] | int) - 1 %}
-      {% endif %} {% set maxTemp = value_json['packData'][pack_index]['maxTemp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 3 Temperatuur
     unique_id: Zendure_2400_AC_Batterij_3_Temperatuur
     unit_of_measurement: °C
@@ -1877,17 +1715,10 @@ template:
     device_class: temperature
     icon: mdi:thermometer
     default_entity_id: sensor.zendure_2400_ac_batterij_3_temperatuur
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% if volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {% set pack_index = 2 %}
-      {% else %}
-        {% set volgorde = volgorde_raw.split(';') %}
-        {% set pack_index = (volgorde[2] | int) - 1 %}
-      {% endif %} {% set maxTemp = value_json['packData'][pack_index]['maxTemp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 4 Temperatuur
     unique_id: Zendure_2400_AC_Batterij_4_Temperatuur
     unit_of_measurement: °C
@@ -1895,17 +1726,10 @@ template:
     device_class: temperature
     icon: mdi:thermometer
     default_entity_id: sensor.zendure_2400_ac_batterij_4_temperatuur
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% if volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {% set pack_index = 3 %}
-      {% else %}
-        {% set volgorde = volgorde_raw.split(';') %}
-        {% set pack_index = (volgorde[3] | int) - 1 %}
-      {% endif %} {% set maxTemp = value_json['packData'][pack_index]['maxTemp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 5 Temperatuur
     unique_id: Zendure_2400_AC_Batterij_5_Temperatuur
     unit_of_measurement: °C
@@ -1913,17 +1737,10 @@ template:
     device_class: temperature
     icon: mdi:thermometer
     default_entity_id: sensor.zendure_2400_ac_batterij_5_temperatuur
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% if volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {% set pack_index = 4 %}
-      {% else %}
-        {% set volgorde = volgorde_raw.split(';') %}
-        {% set pack_index = (volgorde[4] | int) - 1 %}
-      {% endif %} {% set maxTemp = value_json['packData'][pack_index]['maxTemp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
   - name: Zendure 2400 AC Batterij 6 Temperatuur
     unique_id: Zendure_2400_AC_Batterij_6_Temperatuur
     unit_of_measurement: °C
@@ -1931,17 +1748,10 @@ template:
     device_class: temperature
     icon: mdi:thermometer
     default_entity_id: sensor.zendure_2400_ac_batterij_6_temperatuur
-    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] is mapping }}"
     state: |-
-      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
-      {% if value_json is mapping %}
-      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% if volgorde_raw in ['unknown', 'unavailable', ''] %}
-        {% set pack_index = 5 %}
-      {% else %}
-        {% set volgorde = volgorde_raw.split(';') %}
-        {% set pack_index = (volgorde[5] | int) - 1 %}
-      {% endif %} {% set maxTemp = value_json['packData'][pack_index]['maxTemp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
-      {% endif %}
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
   - name: Zendure 2400 AC Vermogen Aansturing
     unique_id: Zendure_2400_AC_Vermogen_Aansturing
     icon: |
