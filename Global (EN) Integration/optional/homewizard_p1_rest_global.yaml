@@ -1,0 +1,10 @@
+# Install only if using a HomeWizard P1 meter.
+rest:
+  - resource_template: "http://{{ states('input_text.homewizard_setting_p1_ip_address') }}/api/v1/data"
+    scan_interval: 1
+    sensor:
+      - name: "Homewizard P1 Power"
+        value_template: "{{ value_json.active_power_w | float }}"
+        unique_id: homewizard_p1_power
+        unit_of_measurement: "W"
+        device_class: power

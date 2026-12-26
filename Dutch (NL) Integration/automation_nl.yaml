@@ -1382,10 +1382,10 @@ actions:
             entity_id: input_number.zendure_2400_ac_handmatig_vermogen
             above: -1
           - condition: template
-            value_template: >-
-              {{ states('input_number.zendure_2400_ac_handmatig_vermogen') | int
-              | abs !=
-                 states('sensor.zendure_2400_ac_ingesteld_oplaadvermogen') | int }}
+            value_template: |-
+              {% set vermogen = states('input_number.zendure_2400_ac_handmatig_vermogen') | int %}
+              {{ vermogen | abs != states('sensor.zendure_2400_ac_ingesteld_oplaadvermogen') | int
+                 or (vermogen > 0 and is_state('sensor.zendure_2400_ac_relais_stand', 'Ontlaadstand')) }}
         sequence:
           - data:
               sn: '{{ states(''sensor.zendure_2400_ac_serienummer'') }}'
@@ -1413,10 +1413,10 @@ actions:
             entity_id: input_number.zendure_2400_ac_handmatig_vermogen
             below: 1
           - condition: template
-            value_template: >-
-              {{ states('input_number.zendure_2400_ac_handmatig_vermogen') | int
-              | abs !=
-                 states('sensor.zendure_2400_ac_ingesteld_ontlaadvermogen') | int }}
+            value_template: |-
+              {% set vermogen = states('input_number.zendure_2400_ac_handmatig_vermogen') | int %}
+              {{ vermogen | abs != states('sensor.zendure_2400_ac_ingesteld_ontlaadvermogen') | int
+                 or (vermogen < 0 and is_state('sensor.zendure_2400_ac_relais_stand', 'Oplaadstand')) }}
         sequence:
           - data:
               sn: '{{ states(''sensor.zendure_2400_ac_serienummer'') }}'

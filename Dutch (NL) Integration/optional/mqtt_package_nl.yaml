@@ -1,0 +1,2223 @@
+# Installeer dit package in plaats van het standaard REST-package.
+# Vervang alle vermeldingen van HEAD_ID en PACK_ID alleen in dit bestand.
+input_select:
+  zendure_2400_ac_modus_selecteren:
+    name: Zendure 2400 AC Modus Selecteren
+    icon: mdi:battery-charging-wireless
+    options:
+    - Standby
+    - Handmatig
+    - Nul op de meter
+    - Dynamisch NOM
+    - Dynamisch NOM (Duur)
+    - Dynamisch Handelen
+    - Dynamisch Handelen + NOM
+    - Alleen slim ontladen
+    - Alleen slim opladen
+    - Snel opladen
+    - Snel ontladen
+input_button:
+  zendure_2400_ac_advies_instellingen_overnemen:
+    name: Zendure 2400 AC Advies Instellingen Overnemen
+    icon: mdi:hand-pointer
+input_boolean:
+  dynamisch_15_minuten:
+    name: Dynamisch 15 Minuten
+    icon: mdi:clock-time-three-outline
+  dynamisch_recent_geladen:
+    name: Dynamisch Recent Geladen
+    icon: mdi:battery-check
+  dynamisch_laden_loopt:
+    name: Dynamisch Laden Loopt
+    icon: mdi:battery-check
+  dynamisch_ontladen_loopt:
+    name: Dynamisch Ontladen Loopt
+    icon: mdi:battery-check
+  dynamisch_tonen_op_dashboard:
+    name: Dynamisch Tonen Op Dashboard
+    icon: mdi:cash
+  help_tonen_op_dashboard:
+    name: Help Tonen Op Dashboard
+    icon: mdi:information-outline
+  pv_tonen_op_dashboard:
+    name: PV Tonen Op Dashboard
+    icon: mdi:solar-panel
+  zendure_2400_ac_soc_bescherming_uitgeschakeld:
+    name: Zendure 2400 AC SOC Bescherming Uitgeschakeld
+    icon: mdi:battery-heart-variant
+  zendure_2400_ac_pv_export_uitgeschakeld:
+    name: Zendure 2400 AC PV Export Uitgeschakeld
+    icon: mdi:solar-panel
+input_text:
+  zendure_2400_ac_batterij_volgorde:
+    name: Zendure 2400 AC Batterij Volgorde
+    icon: mdi:flip-vertical
+    max: 44
+    mode: text
+  zendure_2400_ac_ip_adres:
+    name: Zendure 2400 AC IP-adres
+    icon: mdi:ip
+    max: 50
+    mode: text
+  homewizard_p1_ip_adres:
+    name: Homewizard P1 IP-adres
+    icon: mdi:ip
+    max: 50
+    mode: text
+  afwijkende_p1_sensor:
+    name: Afwijkende P1 Sensor
+    icon: mdi:transmission-tower
+    max: 250
+    mode: text
+  dynamisch_nordpool_sensor:
+    name: Dynamisch Nordpool Sensor
+    icon: mdi:cash
+    max: 250
+    mode: text
+  dynamisch_handmatige_periode:
+    name: Dynamisch Handmatige Periode
+    icon: mdi:view-grid
+    max: 250
+    mode: text
+  dynamisch_handmatige_periode_morgen:
+    name: Dynamisch Handmatige Periode Morgen
+    icon: mdi:view-grid
+    max: 250
+    mode: text
+input_number:
+  dynamisch_export_correctie:
+    name: Dynamisch Export Correctie
+    icon: mdi:cash
+    min: 0
+    max: 0.2
+    step: 0.001
+    mode: box
+    unit_of_measurement: €/kWh
+  zendure_2400_ac_max_oplaadvermogen:
+    name: Zendure 2400 AC Max. Oplaadvermogen
+    icon: mdi:format-vertical-align-top
+    min: 400
+    max: 12000
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  zendure_2400_ac_max_ontlaadvermogen:
+    name: Zendure 2400 AC Max. Ontlaadvermogen
+    icon: mdi:format-vertical-align-bottom
+    min: 400
+    max: 12000
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  zendure_2400_ac_ontladen_starten_bij:
+    name: Zendure 2400 AC Ontladen Starten Bij
+    icon: mdi:battery-minus-variant
+    min: 80
+    max: 500
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  zendure_2400_ac_opladen_starten_bij:
+    name: Zendure 2400 AC Opladen Starten Bij
+    icon: mdi:battery-plus-variant
+    min: -1000
+    max: -80
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  zendure_2400_ac_standby_vertraging:
+    name: Zendure 2400 AC Standby Vertraging
+    icon: mdi:pause
+    min: 5
+    max: 30
+    step: 1
+    mode: box
+    unit_of_measurement: Min
+  zendure_2400_ac_oplaadmarge:
+    name: Zendure 2400 AC Oplaadmarge
+    icon: mdi:arrow-expand-vertical
+    min: 0
+    max: 250
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  zendure_2400_ac_ontlaadmarge:
+    name: Zendure 2400 AC Ontlaadmarge
+    icon: mdi:arrow-expand-vertical
+    min: -100
+    max: 250
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  zendure_2400_ac_handmatig_vermogen:
+    name: Zendure 2400 AC Handmatig Vermogen
+    icon: mdi:flash
+    min: -12000
+    max: 12000
+    step: 1
+    mode: box
+    unit_of_measurement: W
+  dynamisch_minimale_spread:
+    name: Dynamisch Minimale Spread
+    icon: mdi:percent-box
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+  dynamisch_goedkoopste_x_periode:
+    name: Dynamisch Goedkoopste X Periode
+    icon: mdi:view-grid-plus
+    min: 0
+    max: 96
+    step: 1
+    mode: box
+  dynamisch_duurste_x_periode:
+    name: Dynamisch Duurste X Periode
+    icon: mdi:view-grid-plus
+    min: 0
+    max: 96
+    step: 1
+    mode: box
+  dynamisch_goedkoopste_x_periode_morgen:
+    name: Dynamisch Goedkoopste X Periode Morgen
+    icon: mdi:view-grid-plus
+    min: 0
+    max: 96
+    step: 1
+    mode: box
+  dynamisch_duurste_x_periode_morgen:
+    name: Dynamisch Duurste X Periode Morgen
+    icon: mdi:view-grid-plus
+    min: 0
+    max: 96
+    step: 1
+    mode: box
+  zendure_2400_ac_minimaal_toegestaan_laadpercentage:
+    name: Zendure 2400 AC Minimaal Toegestaan Laadpercentage
+    icon: mdi:percent-box
+    min: 5
+    max: 50
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+  zendure_2400_ac_maximaal_toegestaan_laadpercentage:
+    name: Zendure 2400 AC Maximaal Toegestaan Laadpercentage
+    icon: mdi:percent-box
+    min: 70
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+input_datetime:
+  zendure_gielz_automatisering_laatste_keer_uitgevoerd:
+    name: Zendure Gielz Automatisering Laatste Keer Uitgevoerd
+    icon: mdi:clock-time-eight-outline
+    has_date: true
+    has_time: true
+sensor:
+- platform: history_stats
+  name: P1 Nul Import Duur (Vandaag)
+  unique_id: p1_nul_import_duur_vandaag
+  entity_id: binary_sensor.p1_nul_import_actief
+  state: 'on'
+  type: time
+  start: '{{ today_at() if now() < today_at(''23:59'') else now() }}'
+  end: '{{ now() }}'
+- platform: history_stats
+  name: Zendure 2400 AC Relais Schakelingen Opladen Vandaag
+  unique_id: zendure_2400_ac_relais_schakelingen_opladen_vandaag
+  entity_id: sensor.zendure_2400_ac_modus
+  state: Opladen
+  type: count
+  start: '{{ today_at() if now() < today_at(''23:59'') else now() }}'
+  end: '{{ now() }}'
+- platform: history_stats
+  name: Zendure 2400 AC Relais Schakelingen Ontladen Vandaag
+  unique_id: zendure_2400_ac_relais_schakelingen_ontladen_vandaag
+  entity_id: sensor.zendure_2400_ac_modus
+  state: Ontladen
+  type: count
+  start: '{{ today_at() if now() < today_at(''23:59'') else now() }}'
+  end: '{{ now() }}'
+- platform: statistics
+  name: Zendure 2400 AC Efficiëntie Import (24u gemiddelde)
+  unique_id: zendure_2400_ac_efficientie_import_24u
+  entity_id: sensor.zendure_2400_ac_efficientie_import
+  state_characteristic: mean
+  sampling_size: 86400
+  max_age:
+    hours: 24
+- platform: statistics
+  name: Zendure 2400 AC Efficiëntie Export (24u gemiddelde)
+  unique_id: zendure_2400_ac_efficientie_export_24u
+  entity_id: sensor.zendure_2400_ac_efficientie_export
+  state_characteristic: mean
+  sampling_size: 86400
+  max_age:
+    hours: 24
+- platform: integration
+  name: Zendure 2400 AC PV Import
+  unique_id: zendure_2400_ac_pv_import
+  source: sensor.zendure_2400_ac_vermogen_pv_totaal
+  unit_prefix: k
+  round: 2
+  method: trapezoidal
+- platform: integration
+  name: Zendure 2400 AC Energie Import
+  unique_id: zendure_2400_ac_energie_import
+  source: sensor.zendure_2400_ac_vermogen_import
+  unit_prefix: k
+  round: 2
+  method: trapezoidal
+- platform: integration
+  name: Zendure 2400 AC Energie Export
+  unique_id: zendure_2400_ac_energie_export
+  source: sensor.zendure_2400_ac_vermogen_export
+  unit_prefix: k
+  round: 2
+  method: trapezoidal
+- platform: rest
+  name: GitHub Zendure-HA-zenSDK (Gielz1986)
+  unique_id: github_zendure_ha_zensdk_gielz1986
+  resource: https://api.github.com/repos/Gielz1986/Zendure-HA-zenSDK/releases/latest
+  headers:
+    User-Agent: HomeAssistant
+  scan_interval: 3600
+  json_attributes:
+  - tag_name
+  - name
+  - published_at
+  - body
+  value_template: '{{ value_json.name }}'
+  icon: mdi:github
+utility_meter:
+  zendure_2400_ac_pv_import_dagelijks:
+    source: sensor.zendure_2400_ac_pv_import
+    unique_id: utility_meter.zendure_2400_ac_pv_import_dagelijks
+    name: Zendure 2400 AC PV Import Dagelijks
+    cycle: daily
+template:
+- binary_sensor:
+  - name: P1 Nul Import Actief
+    unique_id: p1_nul_import_actief
+    device_class: power
+    state: '{{ states(''sensor.p1_aansturing_vermogen'') | float(0) < 1 }}'
+    icon: |
+      {% if states('sensor.p1_aansturing_vermogen') | float(0) < 1 %}
+        mdi:leaf
+      {% else %}
+        mdi:flash
+      {% endif %}
+- trigger:
+  - platform: state
+    entity_id: sensor.zendure_2400_ac_laadpercentage
+    to: '100'
+  sensor:
+  - name: Zendure 2400 AC Laatste Kalibratie
+    unique_id: Zendure_2400_AC_Laatste_Kalibratie
+    device_class: timestamp
+    icon: mdi:sync
+    state: |
+      {% if trigger.platform == 'state' %}
+        {{ now().isoformat() }}
+      {% else %}
+        {{ this.state }}
+      {% endif %}
+- sensor:
+  - name: Zendure 2400 AC Configuratie Versie
+    unique_id: Zendure_2400_AC_Configuratie_Versie
+    icon: mdi:one-up
+    state: v20261113
+  - name: Zendure 2400 AC Laatste Kalibratie (Dagen)
+    unique_id: Zendure_2400_AC_Laatste_Kalibratie_Dagen
+    unit_of_measurement: d
+    state: |
+      {% set last = states('sensor.zendure_2400_ac_laatste_kalibratie') %} {% if last in ['unknown','unavailable',''] %}
+        0
+      {% else %} {{ (now().date() - as_datetime(last).date()).days }} {% endif %}
+    icon: |
+      {% if this.state | int(0) < 29 %}
+        mdi:thumb-up
+      {% else %}
+        mdi:thumb-down
+      {% endif %}
+  - name: Zendure-HA-Zensdk Github Releasecheck
+    unique_id: zendure_ha_zensdk_github_releasecheck
+    state: |
+      {% set config_date = states('sensor.zendure_2400_ac_configuratie_versie')
+        | regex_findall('v(\d{8})') | first %}
+      {% set github_raw = state_attr('sensor.github_zendure_ha_zensdk_gielz1986', 'tag_name') %} {% if github_raw in ['unknown', 'unavailable', None] %} {% set github_date = None %} {% else %} {% set github_date = github_raw | regex_replace('v','') %} {% endif %} {% if config_date and github_date %} {% if config_date > github_date %}
+        Pre-release actief
+      {% elif config_date < github_date %}
+        Nieuwe release op GitHub
+      {% else %}
+        Up-to-date
+      {% endif %} {% else %}
+        Onbekend
+      {% endif %}
+    icon: |
+      {% if this.state == 'Up-to-date' %}
+       mdi:emoticon-happy-outline
+      {% elif this.state == 'Nieuwe release op GitHub' %}
+       mdi:emoticon-sad-outline
+      {% elif this.state == 'Pre-release actief' %}
+       mdi:test-tube
+      {% else %}
+       mdi:emoticon-sad-outline
+      {% endif %}
+  - name: P1 NOM Doel
+    unique_id: P1_NOM_Doel
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    state: |
+      {{ (states('sensor.p1_aansturing_vermogen') | float(0) + (states('sensor.zendure_2400_ac_vermogen_aansturing') | float(0) * -1)) | round(0) }}
+  - name: Zendure 2400 AC Relais Schakelingen Totaal (Vandaag)
+    unique_id: Zendure_2400_AC_Relais_Schakelingen_Totaal_Vandaag
+    icon: mdi:swap-vertical-bold
+    state_class: total_increasing
+    state: |
+      {% set ontladen = states('sensor.zendure_2400_ac_relais_schakelingen_ontladen_vandaag') | int(0) %} {% set opladen = states('sensor.zendure_2400_ac_relais_schakelingen_opladen_vandaag') | int(0) %} {% set totaal = ontladen + opladen - 1 %} {{ totaal if totaal > 0 else 0 }}
+  - name: P1 Aansturing Vermogen
+    unique_id: P1_Aansturing_Vermogen
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    availability: |
+      {% set afwijkend = states('input_text.afwijkende_p1_sensor') %} {% set afwijkend_valid = afwijkend | lower | regex_match('^sensor\\..+') and states(afwijkend) not in ['unknown', 'unavailable', 'none'] %} {% set homewizard_valid = states('sensor.homewizard_p1_vermogen') not in ['unknown', 'unavailable', 'none'] %}
+        {{ afwijkend_valid or homewizard_valid }}
+    state: |
+      {% set afwijkend = states('input_text.afwijkende_p1_sensor') %} {% if afwijkend | lower | regex_match('^sensor\\..+') and states(afwijkend) not in ['unknown', 'unavailable', 'none'] %} {{ states(afwijkend) | float(0) }} {% else %} {{ states('sensor.homewizard_p1_vermogen') | float(0) }} {% endif %}
+  - name: Dynamisch Nordpool
+    unique_id: dynamisch_nordpool
+    icon: mdi:cash
+    unit_of_measurement: €/kWh
+    state: "{% set ingevuld = states('input_text.dynamisch_nordpool_sensor') %} {% if ingevuld | lower | regex_match('^sensor\\\
+      \\..+') and states(ingevuld) not in ['unknown', 'unavailable', 'none'] %}\n  {% set nordpool = ingevuld %}\n{% else\
+      \ %}\n  {% set nordpool = none %}\n{% endif %}\n{% if nordpool is not none %}\n  {% set use_15_min = is_state('input_boolean.dynamisch_15_minuten',\
+      \ 'on') %}\n  {% if use_15_min %}\n    {% set data = state_attr(nordpool, 'raw_today') or [] %}\n    {% set nowts =\
+      \ as_timestamp(now()) %}\n    {% set current = namespace(val=None) %}\n    {% for p in data %}\n      {% set s = as_timestamp(as_datetime(p.start))\
+      \ %}\n      {% set e = as_timestamp(as_datetime(p.end)) %}\n      {% if nowts >= s and nowts < e %}\n        {% set\
+      \ current.val = (p.value) | round(5) %}\n      {% endif %}\n    {% endfor %}\n    {{ current.val if current.val is not\
+      \ none else 'unknown' }}\n  {% else %}\n    {% set raw = state_attr(nordpool, 'raw_today') %}\n    {% set nu = now()\
+      \ %}\n    {% if raw %}\n      {% set current_hour_values = raw \n        | selectattr('start', '>=', nu.replace(minute=0,\
+      \ second=0, microsecond=0)) \n        | selectattr('start', '<', nu.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1))\
+      \ \n        | map(attribute='value') \n        | list %}\n      {% if current_hour_values %}\n        {{ (current_hour_values\
+      \ | sum / current_hour_values | count) | round(5) }}\n      {% else %}\n        {{ states(nordpool) }}\n      {% endif\
+      \ %}\n    {% else %}\n      {{ states(nordpool) }}\n    {% endif %}\n  {% endif %}\n{% else %}\n  0\n{% endif %}"
+    attributes:
+      raw_today: |-
+        {% set ingevuld = states('input_text.dynamisch_nordpool_sensor') %} {% if ingevuld | lower | regex_match('^sensor\\..+') and states(ingevuld) not in ['unknown', 'unavailable', 'none'] %}
+          {% set nordpool = ingevuld %}
+        {% else %}
+          {% set nordpool = none %}
+        {% endif %}
+        {% if nordpool is not none %}
+          {% set use_15_min = is_state('input_boolean.dynamisch_15_minuten', 'on') %}
+          {% set raw = state_attr(nordpool, 'raw_today') %}
+          {% if raw %}
+            [
+            {% if use_15_min %}
+              {% for item in raw %}
+                {
+                  "start": "{{ item.start.isoformat() }}",
+                  "end": "{{ item.end.isoformat() }}",
+                  "value": {{ item.value }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            {% else %}
+              {% set hourly = raw | groupby('start.hour') %}
+              {% for hour_group in hourly %}
+                {% set values = hour_group.list | map(attribute='value') | list %}
+                {% set hour_start = hour_group.list[0].start.replace(minute=0, second=0, microsecond=0) %}
+                {% set hour_end = hour_start + timedelta(hours=1) %}
+                {
+                  "start": "{{ hour_start.isoformat() }}",
+                  "end": "{{ hour_end.isoformat() }}",
+                  "value": {{ (values | sum / values | count) | round(5) }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            {% endif %}
+            ]
+          {% else %}
+            []
+          {% endif %}
+        {% else %}
+          []
+        {% endif %}
+      raw_tomorrow: |-
+        {% set ingevuld = states('input_text.dynamisch_nordpool_sensor') %} {% if ingevuld | lower | regex_match('^sensor\\..+') and states(ingevuld) not in ['unknown', 'unavailable', 'none'] %}
+          {% set nordpool = ingevuld %}
+        {% else %}
+          {% set nordpool = none %}
+        {% endif %}
+        {% if nordpool is not none %}
+          {% set use_15_min = is_state('input_boolean.dynamisch_15_minuten', 'on') %}
+          {% set raw = state_attr(nordpool, 'raw_tomorrow') %}
+          {% if raw %}
+            [
+            {% if use_15_min %}
+              {% for item in raw %}
+                {
+                  "start": "{{ item.start.isoformat() }}",
+                  "end": "{{ item.end.isoformat() }}",
+                  "value": {{ item.value }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            {% else %}
+              {% set hourly = raw | groupby('start.hour') %}
+              {% for hour_group in hourly %}
+                {% set values = hour_group.list | map(attribute='value') | list %}
+                {% set hour_start = hour_group.list[0].start.replace(minute=0, second=0, microsecond=0) %}
+                {% set hour_end = hour_start + timedelta(hours=1) %}
+                {
+                  "start": "{{ hour_start.isoformat() }}",
+                  "end": "{{ hour_end.isoformat() }}",
+                  "value": {{ (values | sum / values | count) | round(5) }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            {% endif %}
+            ]
+          {% else %}
+            []
+          {% endif %}
+        {% else %}
+          []
+        {% endif %}
+      max_tomorrow: |-
+        {% set data = state_attr('sensor.dynamisch_nordpool','raw_tomorrow') %} {% if data %} {{ data | map(attribute='value') | max | round(5) }} {% else %}
+          0
+        {% endif %}
+      min_tomorrow: |-
+        {% set data = state_attr('sensor.dynamisch_nordpool','raw_tomorrow') %} {% if data %} {{ data | map(attribute='value') | min | round(5) }} {% else %}
+          0
+        {% endif %}
+      max_today: |-
+        {% set data = state_attr('sensor.dynamisch_nordpool','raw_today') %} {% if data %} {{ data | map(attribute='value') | max | round(5) }} {% else %}
+          0
+        {% endif %}
+      min_today: |-
+        {% set data = state_attr('sensor.dynamisch_nordpool','raw_today') %} {% if data %} {{ data | map(attribute='value') | min | round(5) }} {% else %}
+          0
+        {% endif %}
+  - name: Dynamisch Spread Indicatie
+    unique_id: dynamisch_spread_indicatie
+    icon: mdi:percent-box
+    unit_of_measurement: '%'
+    state: |
+      {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if goedkoop | count > 0 and duur | count > 0 %}
+        {% set avg_goedkoop = goedkoop | map(attribute='value') | sum / goedkoop | count %}
+        {% set avg_duur = (duur | map(attribute='value') | sum / duur | count) - correctie %}
+        {{ ((avg_duur - avg_goedkoop) / (avg_goedkoop | abs) * 100) | round(1) }}
+      {% else %}
+        0
+      {% endif %}
+    attributes:
+      handmatige_periode: |
+        {% if states('input_text.dynamisch_handmatige_periode') | length > 0 %}
+          n.v.t.
+        {% else %}
+          {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %}
+          {% set ns = namespace(result=[]) %}
+          {% for uur in uren %}
+            {% if uur.goedkoop == 'ja' %}
+              {% set ns.result = ns.result + ['G' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% elif uur.duur == 'ja' %}
+              {% set ns.result = ns.result + ['D' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.result | join(';') }}
+        {% endif %}
+      goedkoopste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | sort(attribute='start') | list %} [ {% for uur in goedkoop %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      duurste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set duur = uren | selectattr('duur','equalto','ja') | sort(attribute='start') | list %} [ {% for uur in duur %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value - correctie) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      gemiddelde_goedkoop: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% if goedkoop | count > 0 %}
+          €{{ '%.4f' % (goedkoop | map(attribute='value') | sum / goedkoop | count) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      gemiddelde_duur: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if duur | count > 0 %}
+          €{{ '%.4f' % ((duur | map(attribute='value') | sum / duur | count) - correctie) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      verschil_waarde: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if goedkoop | count > 0 and duur | count > 0 %}
+          {% set avg_goedkoop = goedkoop | map(attribute='value') | sum / goedkoop | count %}
+          {% set avg_duur = (duur | map(attribute='value') | sum / duur | count) - correctie %}
+          €{{ '%.4f' % (avg_duur - avg_goedkoop) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+  - name: Dynamisch Spread Indicatie NOM
+    unique_id: dynamisch_spread_indicatie_NOM
+    icon: mdi:percent-box
+    unit_of_measurement: '%'
+    state: |
+      {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set duurste = state_attr('sensor.dynamisch_goedkoopste_periode', 'duurste_na_eerste_goedkope') or [] %}
+      {% set goedkope_uren = uren | selectattr('goedkoop','equalto','ja') | list %} {% set dure_uren = duurste | list %}
+      {% if goedkope_uren | count > 0 and dure_uren | count > 0 %}
+        {% set avg_goedkoop = goedkope_uren | map(attribute='value') | sum / goedkope_uren | count %}
+        {% set avg_duur = dure_uren | map(attribute='value') | sum / dure_uren | count %}
+        {{ ((avg_duur - avg_goedkoop) / (avg_goedkoop | abs) * 100) | round(1) }}
+      {% else %}
+        0
+      {% endif %}
+    attributes:
+      handmatige_periode: |
+        {% if states('input_text.dynamisch_handmatige_periode') | length > 0 %}
+          n.v.t.
+        {% else %}
+          {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %}
+          {% set ns = namespace(result=[]) %}
+          {% for uur in uren %}
+            {% if uur.goedkoop == 'ja' %}
+              {% set ns.result = ns.result + ['G' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% elif uur.duur == 'ja' %}
+              {% set ns.result = ns.result + ['D' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.result | join(';') }}
+        {% endif %}
+      goedkoopste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | sort(attribute='start') | list %} [ {% for uur in goedkoop %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      duurste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'duurste_na_eerste_goedkope') or [] %} {% set duur = uren | sort(attribute='value', reverse=true) | list %} [ {% for uur in duur %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      gemiddelde_goedkoop: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% if goedkoop | count > 0 %}
+          €{{ '%.4f' % (goedkoop | map(attribute='value') | sum / goedkoop | count) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      gemiddelde_duur: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'duurste_na_eerste_goedkope') or [] %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if duur | count > 0 %}
+          €{{ '%.4f' % (duur | map(attribute='value') | sum / duur | count) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      verschil_waarde: |
+        {% set g = state_attr('sensor.dynamisch_spread_indicatie_nom','gemiddelde_goedkoop') %} {% set d = state_attr('sensor.dynamisch_spread_indicatie_nom','gemiddelde_duur') %} {% if g not in ['n.v.t.', None] and d not in ['n.v.t.', None] %}
+          €{{ '%.4f' % (d[1:] | float - g[1:] | float) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+  - name: Dynamisch Spread Indicatie Morgen
+    unique_id: dynamisch_spread_indicatie_morgen
+    icon: mdi:percent-box
+    unit_of_measurement: '%'
+    state: |
+      {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if goedkoop | count > 0 and duur | count > 0 %}
+        {% set avg_goedkoop = goedkoop | map(attribute='value') | sum / goedkoop | count %}
+        {% set avg_duur = (duur | map(attribute='value') | sum / duur | count) - correctie %}
+        {{ ((avg_duur - avg_goedkoop) / (avg_goedkoop | abs) * 100) | round(1) }}
+      {% else %}
+        0
+      {% endif %}
+    attributes:
+      handmatige_periode: |
+        {% if states('input_text.dynamisch_handmatige_periode_morgen') | length > 0 %}
+          n.v.t.
+        {% else %}
+          {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %}
+          {% set ns = namespace(result=[]) %}
+          {% for uur in uren %}
+            {% if uur.goedkoop == 'ja' %}
+              {% set ns.result = ns.result + ['G' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% elif uur.duur == 'ja' %}
+              {% set ns.result = ns.result + ['D' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.result | join(';') }}
+        {% endif %}
+      goedkoopste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | sort(attribute='start') | list %} [ {% for uur in goedkoop %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      duurste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set duur = uren | selectattr('duur','equalto','ja') | sort(attribute='start') | list %} [ {% for uur in duur %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value - correctie) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      gemiddelde_goedkoop: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% if goedkoop | count > 0 %}
+          €{{ '%.4f' % (goedkoop | map(attribute='value') | sum / goedkoop | count) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      gemiddelde_duur: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if duur | count > 0 %}
+          €{{ '%.4f' % ((duur | map(attribute='value') | sum / duur | count) - correctie) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      verschil_waarde: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set correctie = states('input_number.dynamisch_export_correctie') | float(0) %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if goedkoop | count > 0 and duur | count > 0 %}
+          {% set avg_goedkoop = goedkoop | map(attribute='value') | sum / goedkoop | count %}
+          {% set avg_duur = (duur | map(attribute='value') | sum / duur | count) - correctie %}
+          €{{ '%.4f' % (avg_duur - avg_goedkoop) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+  - name: Dynamisch Spread Indicatie NOM Morgen
+    unique_id: dynamisch_spread_indicatie_nom_morgen
+    icon: mdi:percent-box
+    unit_of_measurement: '%'
+    state: |
+      {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set duurste = state_attr('sensor.dynamisch_goedkoopste_periode', 'duurste_na_eerste_goedkope_morgen') or [] %} {% set goedkope_uren = uren | selectattr('goedkoop','equalto','ja') | list %} {% set dure_uren = duurste | list %} {% if goedkope_uren | count > 0 and dure_uren | count > 0 %}
+        {% set avg_goedkoop = goedkope_uren | map(attribute='value') | sum / goedkope_uren | count %}
+        {% set avg_duur = dure_uren | map(attribute='value') | sum / dure_uren | count %}
+        {{ ((avg_duur - avg_goedkoop) / (avg_goedkoop | abs) * 100) | round(1) }}
+      {% else %}
+        0
+      {% endif %}
+    attributes:
+      handmatige_periode: |
+        {% if states('input_text.dynamisch_handmatige_periode_morgen') | length > 0 %}
+          n.v.t.
+        {% else %}
+          {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %}
+          {% set ns = namespace(result=[]) %}
+          {% for uur in uren %}
+            {% if uur.goedkoop == 'ja' %}
+              {% set ns.result = ns.result + ['G' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% elif uur.duur == 'ja' %}
+              {% set ns.result = ns.result + ['D' ~ (uur.start | as_datetime).strftime('%H:%M')] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.result | join(';') }}
+        {% endif %}
+      goedkoopste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | sort(attribute='start') | list %} [ {% for uur in goedkoop %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      duurste_periode: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'duurste_na_eerste_goedkope_morgen') or [] %} {% set duur = uren | sort(attribute='value', reverse=true) | list %} [ {% for uur in duur %}
+          "{{ (uur.start | as_datetime).strftime('%H:%M') }} - €{{ '%.4f' | format(uur.value) }}"
+          {% if not loop.last %}, {% endif %}
+        {% endfor %} ]
+      gemiddelde_goedkoop: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_tomorrow') or [] %} {% set goedkoop = uren | selectattr('goedkoop','equalto','ja') | list %} {% if goedkoop | count > 0 %}
+          €{{ '%.4f' % (goedkoop | map(attribute='value') | sum / goedkoop | count) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      gemiddelde_duur: |
+        {% set uren = state_attr('sensor.dynamisch_goedkoopste_periode', 'duurste_na_eerste_goedkope_morgen') or [] %} {% set duur = uren | selectattr('duur','equalto','ja') | list %} {% if duur | count > 0 %}
+          €{{ '%.4f' % (duur | map(attribute='value') | sum / duur | count) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+      verschil_waarde: |
+        {% set g = state_attr('sensor.dynamisch_spread_indicatie_nom_morgen','gemiddelde_goedkoop') %} {% set d = state_attr('sensor.dynamisch_spread_indicatie_nom_morgen','gemiddelde_duur') %} {% if g not in ['n.v.t.', None] and d not in ['n.v.t.', None] %}
+          €{{ '%.4f' % (d[1:] | float - g[1:] | float) }}
+        {% else %}
+          n.v.t.
+        {% endif %}
+  - name: Dynamisch Duurste Periode
+    unique_id: dynamisch_duurste_periode
+    icon: mdi:progress-clock
+    state: |
+      {% set prijzen = state_attr('sensor.dynamisch_nordpool', 'raw_today') %} {% set handmatige = states('input_text.dynamisch_handmatige_periode') %} {% set aantal_duur = states('input_number.dynamisch_duurste_x_periode') | int %} {% set kwartier = is_state('input_boolean.dynamisch_15_minuten', 'on') %} {% set default_delta = timedelta(minutes=15) if kwartier else timedelta(hours=1) %} {% if prijzen is iterable %}
+        {% set ns = namespace(dure_starttijden=[]) %}
+        {% if handmatige | length > 0 %}
+          {% for item in handmatige.split(';') %}
+            {% if item[0] == 'D' %}
+              {% set tijden = item[1:] %}
+              {% if '-' in tijden %}
+                {% set start_str = tijden.split('-')[0] %}
+                {% set eind_str = tijden.split('-')[1] %}
+                {% set range_block = True %}
+              {% else %}
+                {% set start_str = tijden %}
+                {% set range_block = False %}
+              {% endif %}
+              {% for uur in prijzen %}
+                {% set dt_start = uur.start | as_datetime %}
+                {% set dt_end = uur.end | as_datetime %}
+                {% set dag = dt_start.strftime('%Y-%m-%d') %}
+                {% set tz = dt_start.tzinfo %}
+                {% set start_dt = strptime(dag ~ ' ' ~ start_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                {% if range_block %}
+                  {% set eind_dt = strptime(dag ~ ' ' ~ eind_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                  {% if eind_dt <= start_dt %}
+                    {% set eind_dt = eind_dt + timedelta(days=1) %}
+                  {% endif %}
+                  {% set eind_dt = eind_dt + timedelta(seconds=1) %}
+                {% else %}
+                  {% set eind_dt = start_dt + default_delta %}
+                {% endif %}
+                {% if dt_start < eind_dt and dt_end > start_dt %}
+                  {% set ns.dure_starttijden = ns.dure_starttijden + [uur.start] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% set prijzen_sorted = prijzen | sort(attribute='value') %}
+          {% if aantal_duur > 0 %}
+            {% set ns.dure_starttijden = prijzen_sorted[-aantal_duur:] | map(attribute='start') | list %}
+          {% else %}
+            {% set ns.dure_starttijden = [] %}
+          {% endif %}
+        {% endif %}
+        {% set nu = now().astimezone() %}
+        {% set actief = prijzen
+          | selectattr('start', 'in', ns.dure_starttijden)
+          | selectattr('start', 'le', nu.isoformat())
+          | selectattr('end', 'gt', nu.isoformat())
+          | list %}
+        {{ 'Ja' if actief | length > 0 else 'Nee' }}
+      {% else %}
+        Onbekend
+      {% endif %}
+    attributes:
+      raw_today: |
+        {% set prijzen = state_attr('sensor.dynamisch_goedkoopste_periode', 'raw_today') %} {% set handmatige = states('input_text.dynamisch_handmatige_periode') %} {% set aantal_goedkoop = states('input_number.dynamisch_goedkoopste_x_periode') | int %} {% set aantal_duur = states('input_number.dynamisch_duurste_x_periode') | int %} {% if prijzen is iterable %}
+          {% set ns = namespace(goede_starttijden=[], dure_starttijden=[]) %}
+          {% if handmatige | length > 0 %}
+            {% for item in handmatige.split(';') %}
+              {% set type = item[0] %}
+              {% set tijden = item[1:] %}
+              {% for uur in prijzen %}
+                {% if uur.start[11:16] == tijden %}
+                  {% if type == 'G' %}
+                    {% set ns.goede_starttijden = ns.goede_starttijden + [uur.start] %}
+                  {% elif type == 'D' %}
+                    {% set ns.dure_starttijden = ns.dure_starttijden + [uur.start] %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            {% set prijzen_sorted = prijzen | sort(attribute='value') %}
+            {% set ns.goede_starttijden = prijzen_sorted[:aantal_goedkoop] | map(attribute='start') | list %}
+            {% if aantal_duur > 0 %}
+              {% set ns.dure_starttijden = prijzen_sorted[-aantal_duur:] | map(attribute='start') | list %}
+            {% else %}
+              {% set ns.dure_starttijden = [] %}
+            {% endif %}
+          {% endif %}
+          [
+          {% for uur in prijzen %}
+            {
+              "start": "{{ uur.start }}",
+              "end": "{{ uur.end }}",
+              "value": {{ uur.value }},
+              "goedkoop": "{{ 'ja' if uur.start in ns.goede_starttijden else 'nee' }}",
+              "duur": "{{ 'ja' if uur.start in ns.dure_starttijden else 'nee' }}"
+            }{% if not loop.last %},{% endif %}
+          {% endfor %}
+          ]
+        {% else %}
+          []
+        {% endif %}
+  - name: Dynamisch Goedkoopste Periode
+    unique_id: dynamisch_goedkoopste_periode
+    icon: mdi:progress-clock
+    state: |
+      {% set prijzen = state_attr('sensor.dynamisch_nordpool', 'raw_today') %} {% set handmatige = states('input_text.dynamisch_handmatige_periode') %} {% set aantal_goedkoop = states('input_number.dynamisch_goedkoopste_x_periode') | int %} {% set kwartier = is_state('input_boolean.dynamisch_15_minuten', 'on') %} {% set default_delta = timedelta(minutes=15) if kwartier else timedelta(hours=1) %} {% if prijzen is iterable %}
+        {% set ns = namespace(goedkope_starttijden=[]) %}
+        {% if handmatige | length > 0 %}
+          {% for item in handmatige.split(';') %}
+            {% if item[0] == 'G' %}
+              {% set tijden = item[1:] %}
+              {% if '-' in tijden %}
+                {% set start_str = tijden.split('-')[0] %}
+                {% set eind_str = tijden.split('-')[1] %}
+                {% set range_block = True %}
+              {% else %}
+                {% set start_str = tijden %}
+                {% set range_block = False %}
+              {% endif %}
+              {% for uur in prijzen %}
+                {% set dt_start = uur.start | as_datetime %}
+                {% set dt_end = uur.end | as_datetime %}
+                {% set dag = dt_start.strftime('%Y-%m-%d') %}
+                {% set tz = dt_start.tzinfo %}
+                {% set start_dt = strptime(dag ~ ' ' ~ start_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                {% if range_block %}
+                  {% set eind_dt = strptime(dag ~ ' ' ~ eind_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                  {% if eind_dt <= start_dt %}
+                    {% set eind_dt = eind_dt + timedelta(days=1) %}
+                  {% endif %}
+                  {% set eind_dt = eind_dt + timedelta(seconds=1) %}
+                {% else %}
+                  {% set eind_dt = start_dt + default_delta %}
+                {% endif %}
+                {% if dt_start < eind_dt and dt_end > start_dt %}
+                  {% set ns.goedkope_starttijden = ns.goedkope_starttijden + [uur.start] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% set prijzen_sorted = prijzen | sort(attribute='value') %}
+          {% set ns.goedkope_starttijden = prijzen_sorted[:aantal_goedkoop] | map(attribute='start') | list %}
+        {% endif %}
+        {% set nu = now().astimezone() %}
+        {% set in_goedkoop_blok = prijzen
+          | selectattr('start', 'in', ns.goedkope_starttijden)
+          | selectattr('start', 'le', nu.isoformat())
+          | selectattr('end', 'gt', nu.isoformat())
+          | list %}
+        {{ 'Ja' if in_goedkoop_blok | length > 0 else 'Nee' }}
+      {% else %}
+        Onbekend
+      {% endif %}
+    attributes:
+      raw_today: |
+        {% set prijzen = state_attr('sensor.dynamisch_nordpool', 'raw_today') %} {% set handmatige = states('input_text.dynamisch_handmatige_periode') %} {% set aantal_goedkoop = states('input_number.dynamisch_goedkoopste_x_periode') | int %} {% set aantal_duur = states('input_number.dynamisch_duurste_x_periode') | int %} {% set kwartier = is_state('input_boolean.dynamisch_15_minuten', 'on') %} {% set default_delta = timedelta(minutes=15) if kwartier else timedelta(hours=1) %} {% if prijzen is iterable %}
+          {% set ns = namespace(goedkope_starttijden=[], dure_starttijden=[]) %}
+          {% if handmatige | length > 0 %}
+            {% for item in handmatige.split(';') %}
+              {% set type = item[0] %}
+              {% set tijden = item[1:] %}
+              {% if '-' in tijden %}
+                {% set start_str = tijden.split('-')[0] %}
+                {% set eind_str = tijden.split('-')[1] %}
+                {% set range_block = True %}
+              {% else %}
+                {% set start_str = tijden %}
+                {% set range_block = False %}
+              {% endif %}
+              {% for uur in prijzen %}
+                {% set dt_start = uur.start | as_datetime %}
+                {% set dt_end = uur.end | as_datetime %}
+                {% set dag = dt_start.strftime('%Y-%m-%d') %}
+                {% set tz = dt_start.tzinfo %}
+                {% set start_dt = strptime(dag ~ ' ' ~ start_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                {% if range_block %}
+                  {% set eind_dt = strptime(dag ~ ' ' ~ eind_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                  {% if eind_dt <= start_dt %}
+                    {% set eind_dt = eind_dt + timedelta(days=1) %}
+                  {% endif %}
+                  {% set eind_dt = eind_dt + timedelta(seconds=1) %}
+                {% else %}
+                  {% set eind_dt = start_dt + default_delta %}
+                {% endif %}
+                {% if dt_start < eind_dt and dt_end > start_dt %}
+                  {% if type == 'G' %}
+                    {% set ns.goedkope_starttijden = ns.goedkope_starttijden + [uur.start] %}
+                  {% elif type == 'D' %}
+                    {% set ns.dure_starttijden = ns.dure_starttijden + [uur.start] %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            {% set prijzen_sorted = prijzen | sort(attribute='value') %}
+            {% set ns.goedkope_starttijden = prijzen_sorted[:aantal_goedkoop] | map(attribute='start') | list %}
+            {% if aantal_duur > 0 %}
+              {% set ns.dure_starttijden = prijzen_sorted[-aantal_duur:] | map(attribute='start') | list %}
+            {% else %}
+              {% set ns.dure_starttijden = [] %}
+            {% endif %}
+          {% endif %}
+          [
+          {% for uur in prijzen %}
+            {
+              "start": "{{ uur.start }}",
+              "end": "{{ uur.end }}",
+              "value": {{ uur.value }},
+              "goedkoop": "{{ 'ja' if uur.start in ns.goedkope_starttijden else 'nee' }}",
+              "duur": "{{ 'ja' if uur.start in ns.dure_starttijden else 'nee' }}"
+            }{% if not loop.last %},{% endif %}
+          {% endfor %}
+          ]
+        {% else %}
+          []
+        {% endif %}
+      raw_tomorrow: |
+        {% set prijzen = state_attr('sensor.dynamisch_nordpool', 'raw_tomorrow') %} {% set handmatige = states('input_text.dynamisch_handmatige_periode_morgen') %} {% set aantal_goedkoop = states('input_number.dynamisch_goedkoopste_x_periode_morgen') | int %} {% set aantal_duur = states('input_number.dynamisch_duurste_x_periode_morgen') | int %} {% set kwartier = is_state('input_boolean.dynamisch_15_minuten', 'on') %} {% set default_delta = timedelta(minutes=15) if kwartier else timedelta(hours=1) %} {% if prijzen is iterable %}
+          {% set ns = namespace(goedkope_starttijden=[], dure_starttijden=[]) %}
+          {% if handmatige | length > 0 %}
+            {% for item in handmatige.split(';') %}
+              {% set type = item[0] %}
+              {% set tijden = item[1:] %}
+              {% if '-' in tijden %}
+                {% set start_str = tijden.split('-')[0] %}
+                {% set eind_str = tijden.split('-')[1] %}
+                {% set range_block = True %}
+              {% else %}
+                {% set start_str = tijden %}
+                {% set range_block = False %}
+              {% endif %}
+              {% for uur in prijzen %}
+                {% set dt_start = uur.start | as_datetime %}
+                {% set dt_end = uur.end | as_datetime %}
+                {% set dag = dt_start.strftime('%Y-%m-%d') %}
+                {% set tz = dt_start.tzinfo %}
+                {% set start_dt = strptime(dag ~ ' ' ~ start_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                {% if range_block %}
+                  {% set eind_dt = strptime(dag ~ ' ' ~ eind_str, '%Y-%m-%d %H:%M').replace(tzinfo=tz) %}
+                  {% if eind_dt <= start_dt %}
+                    {% set eind_dt = eind_dt + timedelta(days=1) %}
+                  {% endif %}
+                  {% set eind_dt = eind_dt + timedelta(seconds=1) %}
+                {% else %}
+                  {% set eind_dt = start_dt + default_delta %}
+                {% endif %}
+                {% if dt_start < eind_dt and dt_end > start_dt %}
+                  {% if type == 'G' %}
+                    {% set ns.goedkope_starttijden = ns.goedkope_starttijden + [uur.start] %}
+                  {% elif type == 'D' %}
+                    {% set ns.dure_starttijden = ns.dure_starttijden + [uur.start] %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            {% set prijzen_sorted = prijzen | sort(attribute='value') %}
+            {% set ns.goedkope_starttijden = prijzen_sorted[:aantal_goedkoop] | map(attribute='start') | list %}
+            {% if aantal_duur > 0 %}
+              {% set ns.dure_starttijden = prijzen_sorted[-aantal_duur:] | map(attribute='start') | list %}
+            {% else %}
+              {% set ns.dure_starttijden = [] %}
+            {% endif %}
+          {% endif %}
+          [
+          {% for uur in prijzen %}
+            {
+              "start": "{{ uur.start }}",
+              "end": "{{ uur.end }}",
+              "value": {{ uur.value }},
+              "goedkoop": "{{ 'ja' if uur.start in ns.goedkope_starttijden else 'nee' }}",
+              "duur": "{{ 'ja' if uur.start in ns.dure_starttijden else 'nee' }}"
+            }{% if not loop.last %},{% endif %}
+          {% endfor %}
+          ]
+        {% else %}
+          []
+        {% endif %}
+      duurste_na_eerste_goedkope: |
+        {% set prijzen = state_attr('sensor.dynamisch_goedkoopste_periode','raw_today') or [] %} {% set goedkope = prijzen
+          | selectattr('goedkoop','eq','ja')
+          | map(attribute='start')
+          | map('as_datetime')
+          | select('!=', None)
+          | sort
+          | list %}
+        {% set eerste_goedkoop = goedkope | first if goedkope else none %} {% if prijzen and eerste_goedkoop %}
+          [
+          {% for uur in prijzen
+            if uur.duur == 'ja'
+            and (uur.start | as_datetime > eerste_goedkoop)
+          %}
+            {
+              "start": "{{ uur.start }}",
+              "end": "{{ uur.end }}",
+              "value": {{ uur.value }},
+              "goedkoop": "{{ uur.goedkoop }}",
+              "duur": "ja"
+            }{% if not loop.last %},{% endif %}
+          {% endfor %}
+          ]
+        {% else %}
+          []
+        {% endif %}
+      duurste_na_eerste_goedkope_morgen: |
+        {% set prijzen = state_attr('sensor.dynamisch_goedkoopste_periode','raw_tomorrow') or [] %} {% set goedkope = prijzen
+          | selectattr('goedkoop','eq','ja')
+          | map(attribute='start')
+          | map('as_datetime')
+          | select('!=', None)
+          | sort
+          | list %}
+        {% set eerste_goedkoop = goedkope | first if goedkope else none %} {% if prijzen and eerste_goedkoop %}
+          [
+          {% for uur in prijzen
+            if uur.duur == 'ja'
+            and (uur.start | as_datetime > eerste_goedkoop)
+          %}
+            {
+              "start": "{{ uur.start }}",
+              "end": "{{ uur.end }}",
+              "value": {{ uur.value }},
+              "goedkoop": "{{ uur.goedkoop }}",
+              "duur": "ja"
+            }{% if not loop.last %},{% endif %}
+          {% endfor %}
+          ]
+        {% else %}
+          []
+        {% endif %}
+  - name: Zendure 2400 AC Efficiëntie Export
+    unique_id: zendure_2400_ac_efficientie_export
+    unit_of_measurement: '%'
+    state_class: measurement
+    icon: mdi:percent-box
+    state: |
+      {% set ac = states('sensor.zendure_2400_ac_vermogen_export') | float(0) %} {% set dc = states('sensor.zendure_2400_ac_vermogen_export_dc') | float(0) %} {% if ac > 0 and dc > 0 %}
+        {% set efficiency = (ac / dc) * 100 %}
+        {{ [0, [efficiency, 100] | min] | max | round(1) }}
+      {% else %}
+        0
+      {% endif %}
+  - name: Zendure 2400 AC Efficiëntie Import
+    unique_id: zendure_2400_ac_efficientie_import
+    unit_of_measurement: '%'
+    state_class: measurement
+    icon: mdi:percent-box
+    state: |
+      {% set ac = states('sensor.zendure_2400_ac_vermogen_import') | float(0) %} {% set dc = states('sensor.zendure_2400_ac_vermogen_import_dc') | float(0) %} {% if ac > 0 and dc > 0 %}
+        {% set efficiency = (dc / ac) * 100 %}
+        {{ [0, [efficiency, 100] | min] | max | round(1) }}
+      {% else %}
+        0
+      {% endif %}
+  - name: Zendure 2400 AC Indicatie Beschikbare Energie
+    unique_id: Zendure_2400_AC_Indicatie_Beschikbare_Energie
+    unit_of_measurement: kWh
+    device_class: energy
+    icon: mdi:lightning-bolt-circle
+    state: |
+      {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set min_laad = states('sensor.zendure_2400_ac_minimale_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {% set totale_capaciteit = states('sensor.zendure_2400_ac_totale_capaciteit') | float(0) %}
+      {% set export_eff = states('sensor.zendure_2400_ac_efficientie_export_24u_gemiddelde') | float(0) %} {% set rte_totaal = states('sensor.zendure_2400_ac_rte_totaal') | float(0) %}
+      {% set effectief_laad = [laad, max_laad] | min %} {% set rte_export_equivalent = (rte_totaal / 100) ** 0.5 * 100 %}
+      {% if export_eff < 70 %}
+        {% set effectieve_eff = rte_export_equivalent %}
+      {% else %}
+        {% set effectieve_eff = export_eff %}
+      {% endif %}
+      {% set effectieve_eff = [effectieve_eff, 100] | min / 100 %} {% set bruikbaar_percentage = effectief_laad - min_laad %}
+      {% if bruikbaar_percentage <= 0 %}
+        0
+      {% else %}
+        {{ (bruikbaar_percentage / 100 * totale_capaciteit * effectieve_eff) | round(2) }}
+      {% endif %}
+    attributes:
+      totale_capaciteit_kwh: |
+        {{ states('sensor.zendure_2400_ac_totale_capaciteit') }}
+      indicatie_beschikbare_energie_(zonder_verlies): |
+        {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set min_laad = states('sensor.zendure_2400_ac_minimale_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {% set totale_capaciteit = states('sensor.zendure_2400_ac_totale_capaciteit') | float(0) %}
+        {% set effectief_laad = [laad, max_laad] | min %} {% set bruikbaar_percentage = effectief_laad - min_laad %}
+        {% if bruikbaar_percentage <= 0 %}
+          0
+        {% else %}
+          {{ (bruikbaar_percentage / 100 * totale_capaciteit) | round(2) }}
+        {% endif %}
+      bruikbaar_percentage: |
+        {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set min_laad = states('sensor.zendure_2400_ac_minimale_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {{ ([laad, max_laad] | min - min_laad) | round(1) }} %
+      gebruikte_export_efficiëntie: |
+        {% set export_eff = states('sensor.zendure_2400_ac_efficientie_export_24u_gemiddelde') | float(0) %} {% set rte_totaal = states('sensor.zendure_2400_ac_rte_totaal') | float(0) %} {% set rte_export_equivalent = (rte_totaal / 100) ** 0.5 * 100 %} {% if export_eff < 70 %}
+          {{ rte_export_equivalent | round(1) }} %
+        {% else %}
+          {{ export_eff | round(1) }} %
+        {% endif %}
+      bron_export_efficiëntie: |
+        {% set export_eff = states('sensor.zendure_2400_ac_efficientie_export_24u_gemiddelde') | float(0) %} {% if export_eff < 70 %}
+          RTE totaal (√RTE × 100)
+        {% else %}
+          Export efficiëntie 24u gemiddelde
+        {% endif %}
+  - name: Zendure 2400 AC Indicatie Benodigde Energie
+    unique_id: Zendure_2400_AC_Indicatie_Benodigde_Energie
+    unit_of_measurement: kWh
+    device_class: energy
+    icon: mdi:lightning-bolt-circle
+    state: |
+      {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {% set totale_capaciteit = states('sensor.zendure_2400_ac_totale_capaciteit') | float(0) %} {% set import_eff = states('sensor.zendure_2400_ac_efficientie_import_24u_gemiddelde') | float(0) %} {% set rte_totaal = states('sensor.zendure_2400_ac_rte_totaal') | float(0) %} {% set effectief_laad = [laad, max_laad] | min %} {% set rte_import_equivalent = (rte_totaal / 100) ** 0.5 * 100 %} {% if import_eff < 70 %}
+        {% set effectieve_eff = rte_import_equivalent %}
+      {% else %}
+        {% set effectieve_eff = import_eff %}
+      {% endif %} {% set effectieve_eff = [effectieve_eff, 100] | min / 100 %} {% set benodigd_percentage = max_laad - effectief_laad %} {% if benodigd_percentage <= 0 %}
+        0
+      {% elif effectieve_eff <= 0 %}
+        {{ none }}
+      {% else %}
+        {{ (benodigd_percentage / 100 * totale_capaciteit / effectieve_eff) | round(2) }}
+      {% endif %}
+    attributes:
+      totale_capaciteit_kwh: |
+        {{ states('sensor.zendure_2400_ac_totale_capaciteit') }}
+      indicatie_benodigde_energie_(zonder_verlies): |
+        {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {% set totale_capaciteit = states('sensor.zendure_2400_ac_totale_capaciteit') | float(0) %} {% set effectief_laad = [laad, max_laad] | min %} {% set benodigd_percentage = max_laad - effectief_laad %} {% if benodigd_percentage <= 0 %}
+          0
+        {% else %}
+          {{ (benodigd_percentage / 100 * totale_capaciteit) | round(2) }}
+        {% endif %}
+      benodigd_percentage: |
+        {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {{ ([max_laad - [laad, max_laad] | min, 0] | max) | round(1) }} %
+      gebruikte_import_efficiëntie: |
+        {% set import_eff = states('sensor.zendure_2400_ac_efficientie_import_24u_gemiddelde') | float(0) %} {% set rte_totaal = states('sensor.zendure_2400_ac_rte_totaal') | float(0) %} {% set rte_import_equivalent = (rte_totaal / 100) ** 0.5 * 100 %} {% if import_eff >= 70 %}
+          {{ import_eff | round(1) }} %
+        {% elif rte_import_equivalent > 0 %}
+          {{ rte_import_equivalent | round(1) }} %
+        {% else %}
+          Onbekend
+        {% endif %}
+      bron_import_efficiëntie: |
+        {% set import_eff = states('sensor.zendure_2400_ac_efficientie_import_24u_gemiddelde') | float(0) %} {% set rte_totaal = states('sensor.zendure_2400_ac_rte_totaal') | float(0) %} {% if import_eff >= 70 %}
+          Import efficiëntie 24u gemiddelde
+        {% elif rte_totaal > 0 %}
+          RTE totaal (√RTE × 100)
+        {% else %}
+          Nog geen geldige efficiëntiedata
+        {% endif %}
+  - name: Zendure 2400 AC RTE Totaal
+    unique_id: Zendure_2400_AC_RTE_Totaal
+    unit_of_measurement: '%'
+    state_class: measurement
+    icon: mdi:percent-box
+    state: |
+      {% set energy_import = states('sensor.zendure_2400_ac_energie_import') | float(0) %} {% set energy_export = states('sensor.zendure_2400_ac_energie_export') | float(0) %} {% if energy_import > 0 %}
+        {% set percentage = ((energy_export / energy_import) * 100) | round(2) %}
+        {% if 0 <= percentage <= 100 %}
+          {{ percentage }}
+        {% else %}
+          0
+        {% endif %}
+      {% else %}
+        0
+      {% endif %}
+- triggers:
+  - trigger: event
+    event_type: zendure_mqtt_report_received
+  sensor:
+  - name: Zendure MQTT Snapshot
+    unique_id: zendure_mqtt_snapshot
+    default_entity_id: sensor.zendure_mqtt_snapshot
+    state: '{{ as_timestamp(trigger.event.time_fired) if trigger.event.data.report is mapping else none }}'
+    attributes:
+      report: '{{ trigger.event.data.report }}'
+- sensor:
+  - name: Zendure MQTT Report
+    unique_id: zendure_mqtt_report
+    default_entity_id: sensor.zendure_mqtt_report
+    state: '{{ states(''sensor.zendure_mqtt_snapshot'') }}'
+    attributes:
+      configured_ids: "{{ {'head_id': 'HEAD_ID', 'pack_id': 'PACK_ID'} }}"
+      report: |-
+        {% set base = state_attr('sensor.zendure_mqtt_snapshot', 'report') -%}
+        {% set head = {'packInputPower': states('sensor.zendure_mqtt_packinputpower') | int(none), 'outputPackPower': states('sensor.zendure_mqtt_outputpackpower') | int(none), 'outputHomePower': states('sensor.zendure_mqtt_outputhomepower') | int(none), 'electricLevel': states('sensor.zendure_mqtt_electriclevel') | int(none), 'gridInputPower': states('sensor.zendure_mqtt_gridinputpower') | int(none), 'solarInputPower': states('sensor.zendure_mqtt_solarinputpower') | int(none), 'gridOffPower': states('sensor.zendure_mqtt_gridoffpower') | int(none), 'hyperTmp': states('sensor.zendure_mqtt_hypertmp') | int(none), 'socStatus': states('sensor.zendure_mqtt_socstatus') | int(none), 'acMode': states('sensor.zendure_mqtt_acmode') | int(none), 'socSet': states('sensor.zendure_mqtt_socset') | int(none), 'minSoc': states('sensor.zendure_mqtt_minsoc') | int(none), 'inverseMaxPower': states('sensor.zendure_mqtt_inversemaxpower') | int(none), 'outputLimit': states('sensor.zendure_mqtt_outputlimit') | int(none), 'inputLimit': states('sensor.zendure_mqtt_inputlimit') | int(none)} -%}
+        {% set pack = {'socLevel': states('sensor.zendure_mqtt_pack_soclevel') | int(none), 'state': states('sensor.zendure_mqtt_pack_state') | int(none), 'power': states('sensor.zendure_mqtt_pack_power') | int(none), 'maxTemp': states('sensor.zendure_mqtt_pack_maxtemp') | int(none), 'maxVol': states('sensor.zendure_mqtt_pack_maxvol') | int(none), 'minVol': states('sensor.zendure_mqtt_pack_minvol') | int(none)} -%}
+        {% if base is mapping and none not in head.values() and none not in pack.values() -%}
+          {% set packs = [dict(base.packData[0].items() | list + pack.items() | list)] -%}
+          {% set order = states('input_text.zendure_2400_ac_batterij_volgorde') -%}
+          {% set slots = range(1, 7) if order in ['unknown', 'unavailable', ''] else order.split(';') -%}
+          {% set ns = namespace(display=[]) -%}
+          {% for slot in slots[:6] -%}
+            {% set index = (slot | int(0)) - 1 -%}
+            {% set ns.display = ns.display + [packs[index] if 0 <= index < packs | length else none] -%}
+          {% endfor -%}
+          {{ dict(sn=base.sn, product=base.product,
+                  properties=dict(base.properties.items() | list + head.items() | list),
+                  packData=packs, displayPacks=ns.display) }}
+        {%- else -%}
+          {{ none }}
+        {%- endif %}
+- sensor:
+  - name: Zendure 2400 AC PV Export Modus
+    unique_id: zendure_2400_ac_pv_export_modus
+    icon: mdi:solar-panel
+    default_entity_id: sensor.zendure_2400_ac_pv_export_modus
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {1: "Toegestaan", 2: "Verboden"} %} {% set packState = value_json.get('properties', {}).get('gridReverse', 0) | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 1 Celbalans Status
+    unique_id: zendure_2400_ac_batterij_1_celbalans_status
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_batterij_1_celbalans_status
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
+        {{ 'Uitstekend' if d <= 2 else
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 2 Celbalans Status
+    unique_id: zendure_2400_ac_batterij_2_celbalans_status
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_batterij_2_celbalans_status
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
+        {{ 'Uitstekend' if d <= 2 else
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 3 Celbalans Status
+    unique_id: zendure_2400_ac_batterij_3_celbalans_status
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_batterij_3_celbalans_status
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
+        {{ 'Uitstekend' if d <= 2 else
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 4 Celbalans Status
+    unique_id: zendure_2400_ac_batterij_4_celbalans_status
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_batterij_4_celbalans_status
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
+        {{ 'Uitstekend' if d <= 2 else
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 5 Celbalans Status
+    unique_id: zendure_2400_ac_batterij_5_celbalans_status
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_batterij_5_celbalans_status
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
+        {{ 'Uitstekend' if d <= 2 else
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 6 Celbalans Status
+    unique_id: zendure_2400_ac_batterij_6_celbalans_status
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_batterij_6_celbalans_status
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] %}
+      {% if pack is mapping %}
+        {% set d = pack['maxVol'] - pack['minVol'] %}
+        {{ 'Uitstekend' if d <= 2 else
+                 'Goed' if d <= 5 else
+                 'Lichte onbalans' if d <= 8 else
+                 'Onbalans' }}
+      {% endif %}
+  - name: Zendure 2400 AC PV Doorvoer
+    unique_id: Zendure_2400_AC_PV_Doorvoer
+    icon: mdi:arrow-decision
+    default_entity_id: sensor.zendure_2400_ac_pv_doorvoer
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set solar = value_json['properties']['solarInputPower'] | float(0) %} {% set grid_off = value_json.get('properties', {}).get('gridOffPower', 0) | float(0) %} {% set pv_active = (solar > 0) or (grid_off < 0) %} {% set states = {0: "Batterij", 2: "Huis"} %} {% set packState = value_json['properties']['pass'] | int %} {{ states.get(packState, "Onbekend") if pv_active else "PV Offline" }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen PV Naar Huis
+    unique_id: Zendure_2400_AC_Vermogen_PV_Naar_Huis
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_pv_naar_huis
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set pv = value_json.get('properties', {}).get('pvStatus', 0) | int(0) %} {% set solar = value_json['properties']['solarInputPower'] | float(0) %} {% set grid_off = value_json.get('properties', {}).get('gridOffPower', 0) | float(0) %} {% set pv_active = (pv == 1) or (solar > 0) or (grid_off < 0) %} {% set home = value_json['properties']['outputHomePower'] | float(0) %} {% set pack_in = value_json['properties']['packInputPower'] | float(0) %} {{ (home - pack_in) | round(1) if pv_active else 0 }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen PV Totaal
+    unique_id: Zendure_2400_AC_Vermogen_PV_Totaal
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_pv_totaal
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set pv = value_json.get('properties', {}).get('pvStatus', 0) | int(0) %} {% set solar = value_json['properties']['solarInputPower'] | float(0) %} {% set grid_off = value_json.get('properties', {}).get('gridOffPower', 0) | float(0) %} {% set pv_active = (pv == 1) or (solar > 0) or (grid_off < 0) %} {{ (solar + (0 - grid_off if grid_off < 0 else 0)) if pv_active else 0 }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen PV Naar Batterij
+    unique_id: Zendure_2400_AC_Vermogen_PV_Naar_Batterij
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_pv_naar_batterij
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set pv = value_json.get('properties', {}).get('pvStatus', 0) | int(0) %} {% set solar = value_json['properties']['solarInputPower'] | float(0) %} {% set grid_off = value_json.get('properties', {}).get('gridOffPower', 0) | float(0) %} {% set pv_active = (pv == 1) or (solar > 0) or (grid_off < 0) %} {% set pack = value_json['properties']['outputPackPower'] | float(0) %} {% set grid = value_json['properties']['gridInputPower'] | float(0) %} {{ (pack - grid) | round(1) if pv_active else 0 }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Van Huis
+    unique_id: Zendure_2400_AC_Vermogen_Van_Huis
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_van_huis
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set grid_in = value_json['properties']['gridInputPower'] | float(0) %} {% set grid_off = value_json.get('properties', {}).get('gridOffPower', 0) | float(0) %} {{ (grid_in - (grid_off if grid_off > 0 else 0)) | round(1) }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Naar Huis
+    unique_id: Zendure_2400_AC_Vermogen_Naar_Huis
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_naar_huis
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set pack_out = value_json['properties']['packInputPower'] | float(0) %} {{ pack_out | round(1) }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Offgrid Stopcontact 1
+    unique_id: Zendure_2400_AC_Vermogen_Offgrid_Stopcontact_1
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    icon: mdi:power-plug
+    default_entity_id: sensor.zendure_2400_ac_vermogen_offgrid_stopcontact_1
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json.get('properties', {}).get('gridOffPower', 0) | int }}
+      {% endif %}
+  - name: Zendure 2400 AC Offgrid Modus
+    unique_id: Zendure_2400_AC_Offgrid_Modus
+    icon: |
+      {% if this.state == 'Normaal' %}
+       mdi:power-plug
+      {% elif this.state == 'Eco' %}
+       mdi:power-plug
+      {% elif this.state == 'Uitgeschakeld' %}
+       mdi:power-plug-off
+      {% else %}
+       mdi:power-plug-outline
+      {% endif %}
+    default_entity_id: sensor.zendure_2400_ac_offgrid_modus
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {0: "Normaal", 1: "Eco", 2: "Uitgeschakeld"} %} {% set packState = value_json.get('properties', {}).get('gridOffMode', 2) | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Productserie
+    unique_id: Zendure_2400_AC_Productserie
+    icon: mdi:identifier
+    default_entity_id: sensor.zendure_2400_ac_productserie
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json.product }}
+      {% endif %}
+  - name: Zendure 2400 AC Totale Capaciteit
+    unique_id: Zendure_2400_AC_Totale_Capaciteit
+    unit_of_measurement: kWh
+    icon: mdi:flip-vertical
+    default_entity_id: sensor.zendure_2400_ac_totale_capaciteit
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set product = value_json.product %} {% if product in ["solarFlow4000MixAC+", "solarFlow4000MixPro", "solarFlow3000MixAC+"] %}
+        {% set mapping = {
+          5: 2.88,
+          70: 8.00,
+          250: 0.96,
+          240: 1.92,
+          300: 1.92,
+          350: 2.88,
+          280: 2.88,
+          500: 2.40
+        } %}
+      {% else %}
+        {% set mapping = {
+          5: 2.88,
+          70: 1.92,
+          250: 0.96,
+          240: 1.92,
+          300: 1.92,
+          350: 2.88,
+          500: 2.40
+        } %}
+      {% endif %} {% set packs = value_json.packData %} {% if packs %}
+        {% set ns = namespace(total=0) %}
+        {% for pack in packs %}
+          {% set type = pack.packType | int %}
+          {% if type in mapping %}
+            {% set ns.total = ns.total + mapping[type] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.total | round(2) }}
+      {% else %}
+        0
+      {% endif %}
+      {% endif %}
+  - name: Zendure 2400 AC Omvormer Max. Oplaadvermogen
+    unique_id: zendure_2400_ac_omvormer_max_oplaadvermogen
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_omvormer_max_oplaadvermogen
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json['properties']['chargeMaxLimit'] }}
+      {% endif %}
+  - name: Zendure 2400 AC Omvormer Max. Ontlaadvermogen
+    unique_id: zendure_2400_ac_omvormer_max_ontlaadvermogen
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_omvormer_max_ontlaadvermogen
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json['properties']['inverseMaxPower'] }}
+      {% endif %}
+  - name: Zendure 2400 AC SOC-limiet Status
+    unique_id: zendure_2400_ac_soc_limiet_status
+    icon: "{% if this.state == 'Normale werking' %}\n mdi:battery-medium\n{% elif this.state == 'Laadlimiet bereikt' %}\n\
+      \ mdi:battery-high\n{% elif this.state == 'Ontlaadlimiet bereikt' %}\n mdi:battery-low\n{% else %}\n mdi:battery-outline\n\
+      {% endif %}\n \n"
+    default_entity_id: sensor.zendure_2400_ac_soc_limiet_status
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {0: "Normale werking", 1: "Laadlimiet bereikt", 2: "Ontlaadlimiet bereikt", 16: "Normale werking", 17: "Laadlimiet bereikt", 18: "Ontlaadlimiet bereikt"} %} {% set packState = value_json['properties']['socLimit'] | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij Serienummers
+    unique_id: Zendure_2400_AC_Batterij_Serienummers
+    icon: mdi:identifier
+    default_entity_id: sensor.zendure_2400_ac_batterij_serienummers
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set volgorde_raw = states('input_text.zendure_2400_ac_batterij_volgorde') %} {% set packdata = value_json.get('packData', []) %} {% set ns = namespace(sn_list=[]) %} {% if not packdata %}
+        unknown
+      {% elif volgorde_raw in ['unknown', 'unavailable', ''] %}
+        {% for pack in packdata %}
+          {% set ns.sn_list = ns.sn_list + [ pack['sn'] ] %}
+        {% endfor %}
+      {% else %}
+        {% set volgorde = volgorde_raw.split(';') %}
+        {% for v in volgorde %}
+          {% set idx = (v | int) - 1 %}
+          {% if idx >= 0 and idx < packdata | length %}
+            {% set ns.sn_list = ns.sn_list + [ packdata[idx]['sn'] ] %}
+          {% endif %}
+        {% endfor %}
+      {% endif %} {{ ns.sn_list | join('\n') }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 1 Laadpercentage
+    unique_id: Zendure_2400_AC_Batterij_1_Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    default_entity_id: sensor.zendure_2400_ac_batterij_1_laadpercentage
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 2 Laadpercentage
+    unique_id: Zendure_2400_AC_Batterij_2_Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    default_entity_id: sensor.zendure_2400_ac_batterij_2_laadpercentage
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 3 Laadpercentage
+    unique_id: Zendure_2400_AC_Batterij_3_Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    default_entity_id: sensor.zendure_2400_ac_batterij_3_laadpercentage
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 4 Laadpercentage
+    unique_id: Zendure_2400_AC_Batterij_4_Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    default_entity_id: sensor.zendure_2400_ac_batterij_4_laadpercentage
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 5 Laadpercentage
+    unique_id: Zendure_2400_AC_Batterij_5_Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    default_entity_id: sensor.zendure_2400_ac_batterij_5_laadpercentage
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 6 Laadpercentage
+    unique_id: Zendure_2400_AC_Batterij_6_Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    default_entity_id: sensor.zendure_2400_ac_batterij_6_laadpercentage
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] %}
+      {{ pack['socLevel'] if pack is mapping else none }}
+  - name: Zendure 2400 AC Relais Stand
+    unique_id: Zendure_2400_AC_Relais_Stand
+    icon: mdi:swap-vertical-bold
+    default_entity_id: sensor.zendure_2400_ac_relais_stand
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {1: "Oplaadstand", 2: "Ontlaadstand"} %} {% set packState = value_json['properties']['acMode'] | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Serienummer
+    unique_id: Zendure_2400_AC_Serienummer
+    icon: mdi:identifier
+    default_entity_id: sensor.zendure_2400_ac_serienummer
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json.sn }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Import (DC)
+    unique_id: Zendure_2400_AC_Vermogen_Import_(DC)
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_import_dc
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set ns = namespace(total=0) %} {% for pack in value_json.packData %}
+       {% if pack.state == 1 %}
+       {% set ns.total = ns.total + (pack.power | int) %}
+      {% endif %} {% endfor %} {{ ns.total }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Export (DC)
+    unique_id: Zendure_2400_AC_Vermogen_Export_(DC)
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_export_dc
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set ns = namespace(total=0) %} {% for pack in value_json.packData %}
+       {% if pack.state == 2 %}
+       {% set ns.total = ns.total + (pack.power | int) %}
+      {% endif %} {% endfor %} {{ ns.total }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Export
+    unique_id: Zendure_2400_AC_Vermogen_Export
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_export
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json['properties']['packInputPower'] | int }}
+      {% endif %}
+  - name: Zendure 2400 AC Vermogen Import
+    unique_id: Zendure_2400_AC_Vermogen_Import
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_import
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ (value_json['properties']['outputPackPower'] | int) }}
+      {% endif %}
+  - name: Zendure 2400 AC Signaalsterkte
+    unique_id: Zendure_2400_AC_Signaalsterkte
+    icon: mdi:wifi
+    default_entity_id: sensor.zendure_2400_ac_signaalsterkte
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set rssi = value_json['properties']['rssi'] | int(-100) %} {% if rssi >= -60 %}
+        Uitstekend
+      {% elif rssi >= -70 %}
+        Goed
+      {% elif rssi >= -80 %}
+        Zwak
+      {% else %}
+        Slecht
+      {% endif %}
+      {% endif %}
+  - name: Zendure 2400 AC Batterij 1 Temperatuur
+    unique_id: Zendure_2400_AC_Batterij_1_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_batterij_1_temperatuur
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[0] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 2 Temperatuur
+    unique_id: Zendure_2400_AC_Batterij_2_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_batterij_2_temperatuur
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[1] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 3 Temperatuur
+    unique_id: Zendure_2400_AC_Batterij_3_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_batterij_3_temperatuur
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[2] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 4 Temperatuur
+    unique_id: Zendure_2400_AC_Batterij_4_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_batterij_4_temperatuur
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[3] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 5 Temperatuur
+    unique_id: Zendure_2400_AC_Batterij_5_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_batterij_5_temperatuur
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[4] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
+  - name: Zendure 2400 AC Batterij 6 Temperatuur
+    unique_id: Zendure_2400_AC_Batterij_6_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_batterij_6_temperatuur
+    availability: "{{ (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] is mapping }}"
+    state: |-
+      {% set pack = (state_attr('sensor.zendure_mqtt_report', 'report') or {}).get('displayPacks', [])[5] %}
+      {{ ((pack['maxTemp'] | int) - 2731) / 10.0 if pack is mapping else none }}
+  - name: Zendure 2400 AC Vermogen Aansturing
+    unique_id: Zendure_2400_AC_Vermogen_Aansturing
+    icon: |
+      {% set power = states('sensor.zendure_2400_ac_vermogen_aansturing') | float(0) %} {% if power > 0 %}
+        mdi:battery-plus-variant
+      {% elif power < 0 %}
+        mdi:battery-minus-variant
+      {% else %}
+        mdi:battery-outline
+      {% endif %}
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_vermogen_aansturing
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set pv = value_json.get('properties', {}).get('pvStatus', 0) | int(0) %} {% set solar = value_json['properties']['solarInputPower'] | float(0) %} {% set grid_off = value_json.get('properties', {}).get('gridOffPower', 0) | float(0) %} {% set pv_active = (pv == 1) or (solar > 0) or (grid_off < 0) %} {% set pass = value_json['properties']['pass'] | int %} {% set ac_mode = value_json['properties']['acMode'] | int %} {% if not pv_active %}
+        {% set opladen = value_json['properties']['outputPackPower'] | float(0) %}
+        {% set ontladen = - (value_json['properties']['packInputPower'] | float(0)) %}
+        {{ opladen if opladen != 0 else ontladen }}
+      {% else %}
+        {% set opladen = value_json['properties']['gridInputPower'] | float(0) %}
+        {% set opladen_vol = value_json['properties']['outputPackPower'] | float(0) %}
+        {% set ontladen = - (value_json['properties']['outputHomePower'] | float(0)) %}
+        {% if pass == 2 %}
+          {% set result = opladen_vol %}
+        {% elif opladen != 0 %}
+          {% set result = opladen %}
+        {% else %}
+          {% set result = ontladen %}
+        {% endif %}
+        {% if ac_mode == 1 and result < 0 %}
+          0
+        {% else %}
+          {{ result }}
+        {% endif %}
+      {% endif %}
+      {% endif %}
+  - name: Zendure 2400 AC Aantal Batterijen
+    unique_id: Zendure_2400_AC_Aantal_Batterijen
+    icon: mdi:flip-vertical
+    default_entity_id: sensor.zendure_2400_ac_aantal_batterijen
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json['properties']['packNum'] }}
+      {% endif %}
+  - name: Zendure 2400 AC Opslagmodus
+    unique_id: Zendure_2400_AC_Opslagmodus
+    icon: mdi:floppy
+    default_entity_id: sensor.zendure_2400_ac_opslagmodus
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {1: "Opslaan in RAM", 0: "Opslaan in Flash"} %} {% set packState = value_json['properties']['smartMode'] | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Batterijspanning
+    unique_id: Zendure_2400_AC_Batterijspanning
+    unit_of_measurement: V
+    state_class: measurement
+    device_class: voltage
+    icon: mdi:sine-wave
+    default_entity_id: sensor.zendure_2400_ac_batterijspanning
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ (value_json['properties']['BatVolt'] | float / 100) | round(2) }}
+      {% endif %}
+  - name: Zendure 2400 AC Resterende Ontlaad Tijd
+    icon: mdi:clock-time-eight-outline
+    unique_id: zendure_2400_ac_resterende_ontlaad_tijd
+    default_entity_id: sensor.zendure_2400_ac_resterende_ontlaad_tijd
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set vermogen = states('sensor.zendure_2400_ac_vermogen_aansturing') | float(0) %} {% set energie = states('sensor.zendure_2400_ac_indicatie_beschikbare_energie') | float(0) %} {% if vermogen < 0 %} {% set ontlaadvermogen_kw = (vermogen | abs) / 1000 %} {% if ontlaadvermogen_kw > 0 %}
+        {% set uren = energie / ontlaadvermogen_kw %}
+        {% set total_minutes = (uren * 60) | int %}
+        {% set hours = total_minutes // 60 %}
+        {% set minutes = total_minutes % 60 %}
+        {{ hours }}u {{ minutes }}m
+      {% else %}
+        Onbekend
+      {% endif %} {% else %}
+        Niet aan het ontladen
+      {% endif %}
+      {% endif %}
+  - name: Zendure 2400 AC Resterende Oplaad Tijd
+    icon: mdi:clock-time-eight-outline
+    unique_id: zendure_2400_ac_resterende_oplaad_tijd
+    default_entity_id: sensor.zendure_2400_ac_resterende_oplaad_tijd
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set vermogen = states('sensor.zendure_2400_ac_vermogen_aansturing') | float(0) %} {% set energie = states('sensor.zendure_2400_ac_indicatie_benodigde_energie') | float(0) %} {% set laad = states('sensor.zendure_2400_ac_laadpercentage') | float(0) %} {% set max_laad = states('sensor.zendure_2400_ac_maximale_laadpercentage') | float(100) %} {% if vermogen > 0 %}
+       {% set oplaadvermogen_kw = vermogen / 1000 %}
+       {% if oplaadvermogen_kw > 0 and energie > 0 %}
+      {% set uren = energie / oplaadvermogen_kw %} {% set total_minutes = (uren * 60) | int %} {% set hours = total_minutes // 60 %} {% set minutes = total_minutes % 60 %} {{ hours }}u {{ minutes }}m {% else %}
+       Onbekend
+      {% endif %} {% else %}
+       Niet aan het opladen
+       {% endif %}
+      {% endif %}
+  - name: Zendure 2400 AC Omvormer Temperatuur
+    unique_id: Zendure_2400_AC_Omvormer_Temperatuur
+    unit_of_measurement: °C
+    state_class: measurement
+    device_class: temperature
+    icon: mdi:thermometer
+    default_entity_id: sensor.zendure_2400_ac_omvormer_temperatuur
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set maxTemp = value_json['properties']['hyperTmp'] | int %} {{ (maxTemp - 2731) / 10.0 }}
+      {% endif %}
+  - name: Zendure 2400 AC Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    unique_id: Zendure_2400_AC_Laadpercentage
+    default_entity_id: sensor.zendure_2400_ac_laadpercentage
+    availability: "{{ is_number(states('sensor.zendure_mqtt_electriclevel')) }}"
+    state: "{{ states('sensor.zendure_mqtt_electriclevel') | int(none) }}"
+  - name: Zendure 2400 AC Minimale Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    unique_id: Zendure_2400_AC_Minimale_Laadpercentage
+    icon: mdi:battery-high
+    default_entity_id: sensor.zendure_2400_ac_minimale_laadpercentage
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ (value_json['properties']['minSoc'] | int / 10) | int }}
+      {% endif %}
+  - name: Zendure 2400 AC Maximale Laadpercentage
+    device_class: battery
+    unit_of_measurement: '%'
+    state_class: measurement
+    unique_id: Zendure_2400_AC_Maximale_Laadpercentage
+    icon: mdi:battery-high
+    default_entity_id: sensor.zendure_2400_ac_maximale_laadpercentage
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ (value_json['properties']['socSet'] | int / 10) | int }}
+      {% endif %}
+  - name: Zendure 2400 AC Modus
+    unique_id: Zendure_2400_AC_Modus
+    icon: |
+      {% set power = states('sensor.zendure_2400_ac_vermogen_aansturing') | float(0) %} {% if power > 0 %}
+        mdi:battery-plus-variant
+      {% elif power < 0 %}
+        mdi:battery-minus-variant
+      {% else %}
+        mdi:battery-outline
+      {% endif %}
+    default_entity_id: sensor.zendure_2400_ac_modus
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set power = states('sensor.zendure_2400_ac_vermogen_aansturing') | float(0) %} {% if power > 0 %}
+        Opladen
+      {% elif power < 0 %}
+        Ontladen
+      {% else %}
+        Standby
+      {% endif %}
+      {% endif %}
+  - name: Zendure 2400 AC Error
+    unique_id: Zendure_2400_AC_Error
+    icon: mdi:battery-alert
+    default_entity_id: sensor.zendure_2400_ac_error
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {0: "Geen meldingen", 1: "Zie Zendure APP"} %} {% set packState = value_json['properties']['is_error'] | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Kalibreren
+    unique_id: Zendure_2400_AC_Kalibreren
+    icon: mdi:battery-heart-variant
+    default_entity_id: sensor.zendure_2400_ac_kalibreren
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {% set states = {0: "Nee", 1: "Ja"} %} {% set packState = value_json['properties']['socStatus'] | int %} {{ states.get(packState, "Onbekend") }}
+      {% endif %}
+  - name: Zendure 2400 AC Ingesteld Ontlaadvermogen
+    unique_id: Zendure_2400_AC_Ingesteld_Ontlaadvermogen
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_ingesteld_ontlaadvermogen
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json['properties']['outputLimit'] }}
+      {% endif %}
+  - name: Zendure 2400 AC Ingesteld Oplaadvermogen
+    unique_id: Zendure_2400_AC_Ingesteld_Oplaadvermogen
+    unit_of_measurement: W
+    state_class: measurement
+    device_class: power
+    default_entity_id: sensor.zendure_2400_ac_ingesteld_oplaadvermogen
+    availability: '{{ state_attr(''sensor.zendure_mqtt_report'', ''report'') is mapping }}'
+    state: |-
+      {% set value_json = state_attr('sensor.zendure_mqtt_report', 'report') %}
+      {% if value_json is mapping %}
+      {{ value_json['properties']['inputLimit'] }}
+      {% endif %}
+rest_command:
+  zendure_opslaan_in_ram:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"smartMode": 1 }}'
+  zendure_snel_laden:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"acMode": 1, "inputLimit": {{inputLimit}} }}'
+  zendure_stop_met_laden:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"acMode": 1, "inputLimit": 0 }}'
+  zendure_x_laden:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn": "{{sn}}","properties": {"acMode": 1, "inputLimit": {{inputLimit}} }}'
+  zendure_x_laden_balanceren:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"inputLimit": {{inputLimit}} }}'
+  zendure_x_ontladen:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"acMode": 2, "outputLimit": {{outputLimit}} }}'
+  zendure_x_ontladen_balanceren:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"outputLimit": {{outputLimit}} }}'
+  zendure_snel_ontladen:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"acMode": 2, "outputLimit": {{outputLimit}} }}'
+  zendure_stop_met_ontladen:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"acMode": 2, "outputLimit": 0 }}'
+  zendure_stop_met_alles:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"outputLimit": 0, "inputLimit": 0 }}'
+  zendure_standby:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"smartMode": 0, "outputLimit": 0, "inputLimit": 0 }}'
+  zendure_instelling:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/write
+    method: POST
+    headers:
+      Content-Type: application/json
+      Content-Encoding: identity
+    payload: '{"sn":"{{sn}}","properties":{"{{instellingitem}}": {{instellinginhoud}} }}'
+  zendure_mqtt_refresh:
+    url: http://{{ states('input_text.zendure_2400_ac_ip_adres') }}/properties/report
+    method: get
+    headers:
+      Accept: application/json
+    timeout: 5
+mqtt:
+  sensor:
+  - name: zendure_mqtt_packinputpower
+    device: &zendure_mqtt_device
+      identifiers: ["zendure_zensdk_HEAD_ID"]
+      name: Zendure SolarFlow 1600 AC+
+      manufacturer: Zendure
+      model: SolarFlow 1600 AC+
+      serial_number: "HEAD_ID"
+    unique_id: zendure_mqtt_packinputpower
+    default_entity_id: sensor.zendure_mqtt_packinputpower
+    state_topic: Zendure/sensor/HEAD_ID/packInputPower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_outputpackpower
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_outputpackpower
+    default_entity_id: sensor.zendure_mqtt_outputpackpower
+    state_topic: Zendure/sensor/HEAD_ID/outputPackPower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_outputhomepower
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_outputhomepower
+    default_entity_id: sensor.zendure_mqtt_outputhomepower
+    state_topic: Zendure/sensor/HEAD_ID/outputHomePower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_electriclevel
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_electriclevel
+    default_entity_id: sensor.zendure_mqtt_electriclevel
+    state_topic: Zendure/sensor/HEAD_ID/electricLevel
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_gridinputpower
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_gridinputpower
+    default_entity_id: sensor.zendure_mqtt_gridinputpower
+    state_topic: Zendure/sensor/HEAD_ID/gridInputPower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_solarinputpower
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_solarinputpower
+    default_entity_id: sensor.zendure_mqtt_solarinputpower
+    state_topic: Zendure/sensor/HEAD_ID/solarInputPower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_gridoffpower
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_gridoffpower
+    default_entity_id: sensor.zendure_mqtt_gridoffpower
+    state_topic: Zendure/sensor/HEAD_ID/gridOffPower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_hypertmp
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_hypertmp
+    default_entity_id: sensor.zendure_mqtt_hypertmp
+    state_topic: Zendure/sensor/HEAD_ID/hyperTmp
+    value_template: '{{ ((value | float) * 10) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_socstatus
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_socstatus
+    default_entity_id: sensor.zendure_mqtt_socstatus
+    state_topic: Zendure/sensor/HEAD_ID/socStatus
+    value_template: '{{ {''idle'': 0, ''calibrating'': 1}.get(value) }}'
+    expire_after: 30
+  - name: zendure_mqtt_acmode
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_acmode
+    default_entity_id: sensor.zendure_mqtt_acmode
+    state_topic: Zendure/select/HEAD_ID/acMode
+    value_template: '{{ {''Input mode'': 1, ''Output mode'': 2}.get(value) }}'
+    expire_after: 30
+  - name: zendure_mqtt_socset
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_socset
+    default_entity_id: sensor.zendure_mqtt_socset
+    state_topic: Zendure/number/HEAD_ID/socSet
+    value_template: '{{ ((value | float) * 10) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_minsoc
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_minsoc
+    default_entity_id: sensor.zendure_mqtt_minsoc
+    state_topic: Zendure/number/HEAD_ID/minSoc
+    value_template: '{{ ((value | float) * 10) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_inversemaxpower
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_inversemaxpower
+    default_entity_id: sensor.zendure_mqtt_inversemaxpower
+    state_topic: Zendure/number/HEAD_ID/inverseMaxPower
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_outputlimit
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_outputlimit
+    default_entity_id: sensor.zendure_mqtt_outputlimit
+    state_topic: Zendure/number/HEAD_ID/outputLimit
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_inputlimit
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_inputlimit
+    default_entity_id: sensor.zendure_mqtt_inputlimit
+    state_topic: Zendure/number/HEAD_ID/inputLimit
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_pack_soclevel
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_pack_soclevel
+    default_entity_id: sensor.zendure_mqtt_pack_soclevel
+    state_topic: Zendure/sensor/PACK_ID/PACK_ID_socLevel
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_pack_state
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_pack_state
+    default_entity_id: sensor.zendure_mqtt_pack_state
+    state_topic: Zendure/sensor/PACK_ID/PACK_ID_state
+    value_template: '{{ {''standby'': 0, ''charging'': 1, ''discharging'': 2}.get(value) }}'
+    expire_after: 30
+  - name: zendure_mqtt_pack_power
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_pack_power
+    default_entity_id: sensor.zendure_mqtt_pack_power
+    state_topic: Zendure/sensor/PACK_ID/PACK_ID_power
+    value_template: '{{ ((value | float) * 1) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_pack_maxtemp
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_pack_maxtemp
+    default_entity_id: sensor.zendure_mqtt_pack_maxtemp
+    state_topic: Zendure/sensor/PACK_ID/PACK_ID_maxTemp
+    value_template: '{{ ((value | float) * 10) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_pack_maxvol
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_pack_maxvol
+    default_entity_id: sensor.zendure_mqtt_pack_maxvol
+    state_topic: Zendure/sensor/PACK_ID/PACK_ID_maxVol
+    value_template: '{{ ((value | float) * 100) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
+  - name: zendure_mqtt_pack_minvol
+    device: *zendure_mqtt_device
+    unique_id: zendure_mqtt_pack_minvol
+    default_entity_id: sensor.zendure_mqtt_pack_minvol
+    state_topic: Zendure/sensor/PACK_ID/PACK_ID_minVol
+    value_template: '{{ ((value | float) * 100) | round(0) | int if is_number(value) else none }}'
+    expire_after: 30
